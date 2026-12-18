@@ -43,9 +43,9 @@ public struct FilterChip: View {
                 }
             }
             .lineLimit(1)
-            .fixedSize() // chips never truncate or wrap
+            .minimumScaleFactor(0.8)
             .foregroundStyle(isSelected ? TawnyColor.textPrimary : TawnyColor.textSecondary)
-            .padding(.horizontal, TawnySpace.s8)
+            .padding(.horizontal, 2)
             .frame(maxWidth: .infinity)
             .frame(height: 26)
             .background {

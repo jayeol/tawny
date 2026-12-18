@@ -86,6 +86,7 @@ public extension PopoverModel {
     /// Expands the repository on its Changes tab with the incoming commits unfolded, and puts
     /// focus on them when the popover opens. Clears a search or filter that would hide it.
     func showIncoming(_ id: UUID) {
+        showsMergeRequests = false
         guard let item = item(id) else { return }
         if !store.map({ $0.visibleItems.contains { $0.id == id } }, default: true) {
             searchText = ""
@@ -103,6 +104,7 @@ public extension PopoverModel {
 
     /// The Pull filter: every repository with incoming commits.
     func showRepositoriesToPull() {
+        showsMergeRequests = false
         searchText = ""
         expandedID = nil
         filter = .needsPull

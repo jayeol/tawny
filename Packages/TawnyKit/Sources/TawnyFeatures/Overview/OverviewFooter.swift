@@ -79,13 +79,13 @@ struct OverviewFooter: View {
     }
 
     private func updatedLine(_ store: RepositoryStore, now: Date) -> String {
-        let lastUpdate = store.items.compactMap(\.snapshot.lastRefreshed).max()
+        let lastUpdate = model.showsMergeRequests ? model.pullRequests?.listedAt : store.items.compactMap(\.snapshot.lastRefreshed).max()
         return OverviewPresentation.updatedText(lastUpdate, now: now).map { String(localized: "Updated \(String(describing: $0))") } ?? ""
     }
 
     private func statusLine(_ store: RepositoryStore, now: Date) -> String {
         let autoFetch = OverviewPresentation.autoFetchText(store)
-        let lastUpdate = store.items.compactMap(\.snapshot.lastRefreshed).max()
+        let lastUpdate = model.showsMergeRequests ? model.pullRequests?.listedAt : store.items.compactMap(\.snapshot.lastRefreshed).max()
         guard let updated = OverviewPresentation.updatedText(lastUpdate, now: now) else { return autoFetch }
         return String(localized: "Updated \(String(describing: updated)) · \(String(describing: autoFetch))")
     }

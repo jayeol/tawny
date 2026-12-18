@@ -65,6 +65,7 @@ public final class PullRequestStore {
     public var accounts: [ForgeAccount] = [] {
         didSet {
             guard accounts != oldValue else { return }
+            resetInbox()
             // An account removed, turned off or pointed elsewhere starts over; a new login doesn't.
             for old in oldValue
                 where !enabledAccounts.contains(where: { $0.id == old.id && $0.host == old.host && $0.kind == old.kind })
@@ -166,6 +167,93 @@ public final class PullRequestStore {
     /// The status to show for a repository, when its host is on.
     public func status(for id: UUID) -> Status? {
         statuses[id]
+    }
+
+    // Project-wide GitLab inbox. A project may have several local checkouts.
+    public private(set) var mergeRequests: [OpenMergeRequest] = []
+    public private(set) var failedProjects: [String] = []
+    public private(set) var isListing = false
+    public private(set) var listedAt: Date?
+    public private(set) var projects: [UUID: ForgeRepository] = [:]
+    @ObservationIgnored private var generation = 0
+    @ObservationIgnored private var pendingRefresh = false
+
+    private func resetInbox() {
+        generation += 1
+        listedAt = nil
+        projects = [:]
+        mergeRequests = []
+        failedProjects = []
+    }
+
+    public func requestCount(_ id: UUID) -> Int {
+        guard let project = projects[id] else { return 0 }
+        return mergeRequests.count { $0.project == project }
+    }
+
+    public func refreshInbox(_ store: RepositoryStore, force: Bool = false) async {
+        guard enabledAccounts.contains(where: { $0.kind == .gitlab }) else { return }
+        if force { await store.loadTrackedRemotes() } else { await store.loadNewTrackedRemotes() }
+        let accounts = enabledAccounts.filter { $0.kind == .gitlab }
+        var mapped: [UUID: ForgeRepository] = [:]
+        for item in store.items {
+            guard let remote = store.trackedRemotes[item.id],
+                  let page = RemoteWebURL.page(remoteURL: remote.url) else { continue }
+            mapped[item.id] = ForgeRepository(page: page, accounts: accounts)
+        }
+        let wasListing = isListing
+        await refreshProjects(mapped, force: force)
+        if !wasListing, pendingRefresh {
+            pendingRefresh = false
+            await refreshInbox(store, force: true)
+        }
+    }
+
+    func refreshProjects(_ mapped: [UUID: ForgeRepository], force: Bool) async {
+        guard let listing = client as? MergeRequestListing else { return }
+        if isListing {
+            if mapped != projects || force { pendingRefresh = true }
+            return
+        }
+        if !force, mapped == projects, let listedAt, now().timeIntervalSince(listedAt) < Self.minimumInterval { return }
+        isListing = true
+        projects = mapped
+        let revision = generation
+        let unique = Set(mapped.values)
+        var rows: [OpenMergeRequest] = []
+        var failures: [String] = []
+        await withTaskGroup(of: (ForgeRepository, [OpenMergeRequest]?).self) { group in
+            var queue = unique.makeIterator()
+            for _ in 0 ..< Self.concurrency {
+                guard let project = queue.next() else { break }
+                group.addTask { await self.list(project, with: listing) }
+            }
+            for await (project, entries) in group {
+                if let entries { rows += entries } else { failures.append(project.path) }
+                if revision == generation, let next = queue.next() {
+                    group.addTask { await self.list(next, with: listing) }
+                }
+            }
+        }
+        if revision == generation {
+            mergeRequests = rows.sorted { $0.updated == $1.updated ? $0.id < $1.id : $0.updated > $1.updated }
+            failedProjects = failures.sorted()
+            listedAt = now()
+        }
+        isListing = false
+    }
+
+    private func list(_ project: ForgeRepository, with listing: MergeRequestListing) async
+        -> (ForgeRepository, [OpenMergeRequest]?) {
+        guard let account = account(for: project), !isPaused(account),
+              let token = await token(for: account), account == self.account(for: project)
+        else { return (project, nil) }
+        do {
+            return try await (project, listing.openMergeRequests(project, token: token.value))
+        } catch {
+            react(to: error, account: account, token: token)
+            return (project, nil)
+        }
     }
 
     // MARK: - Refreshing
@@ -338,6 +426,7 @@ public final class PullRequestStore {
 
     /// A token was added or removed: read it again and ask again.
     private func accountChanged(_ account: ForgeAccount) {
+        resetInbox()
         tokens[account.id] = nil
         tokenReads[account.id] = nil
         hostErrors[account.id] = nil

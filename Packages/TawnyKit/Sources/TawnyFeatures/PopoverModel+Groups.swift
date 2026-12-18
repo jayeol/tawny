@@ -11,7 +11,7 @@ public extension PopoverModel {
 
     /// The visible rows split into sections; one section without a header when there are no groups.
     var visibleSections: [RepoSection] {
-        store?.visibleSections ?? []
+        showsMergeRequests ? [] : store?.visibleSections ?? []
     }
 
     /// Collapsed groups open while searching, so every match shows.

@@ -28,6 +28,7 @@ extension AppDelegate {
     /// refresh found none: ask now.
     func refreshPullRequestsIfOpen() {
         guard panelHost?.isOpen == true, let model = popoverModel, let pullRequests = model.pullRequests else { return }
+        model.refreshInbox()
         Task { await pullRequests.refresh(model.items.map(\.id)) }
     }
 
@@ -35,6 +36,7 @@ extension AppDelegate {
     func accountsChanged() {
         guard let pullRequests = popoverModel?.pullRequests, let store = popoverModel?.store else { return }
         pullRequests.accounts = settings.forgeAccounts
+        popoverModel?.refreshInbox()
         Task { await pullRequests.refresh(store.items.map(\.id)) }
     }
 

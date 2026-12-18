@@ -57,7 +57,7 @@ public struct PopoverRootView: View {
                         Color.clear.frame(height: 0).id(Self.listTop)
                         OverviewList(model: model, focus: $focus)
                             .accessibilityElement(children: .contain)
-                            .accessibilityLabel(String(localized: "Repositories"))
+                            .accessibilityLabel(model.showsMergeRequests ? "MR" : String(localized: "Repositories"))
                     }
                     .onGeometryChange(for: CGFloat.self, of: \.size.height) { listHeight = $0 }
                 }
@@ -66,6 +66,7 @@ public struct PopoverRootView: View {
                 // New results start at the top. Left scrolled down, a list that shrinks (one search
                 // result after scrolling past 30 rows) kept its offset and showed nothing.
                 .onChange(of: model.searchText) { proxy.scrollTo(Self.listTop, anchor: .top) }
+                .onChange(of: model.showsMergeRequests) { proxy.scrollTo(Self.listTop, anchor: .top) }
                 .onChange(of: model.filter) { proxy.scrollTo(Self.listTop, anchor: .top) }
                 .onChange(of: focus) { _, newValue in
                     // Scrolling the focused row out of the lazy list tears it down, and SwiftUI moves

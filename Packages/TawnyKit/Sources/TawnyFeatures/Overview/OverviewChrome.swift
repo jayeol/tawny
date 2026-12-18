@@ -7,7 +7,8 @@ struct OverviewHeader: View {
     let model: PopoverModel
 
     private var isRefreshing: Bool {
-        model.store?.isRefreshingAll == true && !model.isLoading
+        if model.showsMergeRequests { return model.pullRequests?.isListing == true }
+        return model.store?.isRefreshingAll == true && !model.isLoading
     }
 
     var body: some View {
@@ -31,7 +32,8 @@ struct OverviewHeader: View {
             Spacer()
             TawnyButton(
                 systemImage: "arrow.clockwise",
-                label: isRefreshing ? String(localized: "Refreshing") : String(localized: "Refresh all repositories"),
+                label: isRefreshing ? String(localized: "Refreshing") :
+                    (model.showsMergeRequests ? String(localized: "Refresh merge requests") : String(localized: "Refresh all repositories")),
                 isSpinning: isRefreshing,
                 action: model.refresh
             )
@@ -39,7 +41,7 @@ struct OverviewHeader: View {
             .tawnyGlass(cornerRadius: TawnyRadius.md)
             .help(String(localized: "Refresh (⌘R)"))
             .keyboardShortcut("r", modifiers: .command)
-            .disabled(!model.hasRepositories || model.isLoading)
+            .disabled(!model.hasRepositories || model.isLoading || isRefreshing)
             .accessibilityIdentifier("refresh-button")
             TawnyButton(systemImage: "gearshape", label: String(localized: "Settings"), action: model.openSettings)
                 .frame(width: 30, height: 30)
@@ -80,17 +82,18 @@ struct SearchField: View {
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(TawnyColor.textSecondary)
                 .accessibilityHidden(true)
+            let prompt = model.showsMergeRequests ? String(localized: "Search merge requests") : String(localized: "Search repositories")
             TextField(
-                String(localized: "Search repositories"),
+                prompt,
                 text: $model.searchText,
-                prompt: Text(String(localized: "Search repositories")).foregroundStyle(TawnyColor.textTertiary)
+                prompt: Text(prompt).foregroundStyle(TawnyColor.textTertiary)
             )
             .textFieldStyle(.plain)
             .font(TawnyType.input.font)
             .foregroundStyle(TawnyColor.textPrimary)
             .focused(focus, equals: .search)
             // The prompt isn't read as the field's name.
-            .accessibilityLabel(String(localized: "Search repositories"))
+            .accessibilityLabel(prompt)
             .accessibilityIdentifier("search-field")
             .onKeyPress(.downArrow) {
                 model.moveFocus(by: 1)
@@ -132,11 +135,16 @@ struct SearchField: View {
     }
 }
 
-/// All, Changed, Needs push, Needs pull. Every chip but All shows a count (R4); counts are hidden
+/// Repository filters and the GitLab MR inbox. Every chip but All shows a count (R4); counts are hidden
 /// while the first statuses load, because they'd be wrong.
 struct FilterBar: View {
     @Bindable var model: PopoverModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var requestCount: Int? {
+        guard let requests = model.pullRequests, requests.listedAt != nil, requests.failedProjects.isEmpty else { return nil }
+        return requests.mergeRequests.count
+    }
 
     var body: some View {
         let counts = model.store?.counts ?? [:]
@@ -146,12 +154,19 @@ struct FilterBar: View {
                     filter.title,
                     shortTitle: filter.shortTitle,
                     count: filter == .all || model.isLoading ? nil : counts[filter] ?? 0,
-                    isSelected: model.filter == filter
+                    isSelected: !model.showsMergeRequests && model.filter == filter
                 ) {
                     model.filter = filter
                 }
             }
+            FilterChip("MR", count: requestCount, isSelected: model.showsMergeRequests) {
+                model.expandedID = nil
+                model.showsMergeRequests = true
+                model.refreshInbox()
+            }
+            .accessibilityIdentifier("filter-mr")
         }
+        .onChange(of: Set(model.items.map(\.id))) { model.refreshInbox() }
         .padding(3)
         .tawnyGlass(cornerRadius: TawnyRadius.lg - 2)
         .animation(TawnyMotion.animation(TawnyMotion.hover, reduceMotion: reduceMotion), value: model.filter)
@@ -170,11 +185,11 @@ extension RepoFilter {
         }
     }
 
-    /// Four segments share the popover's width, so the longer titles are shortened on screen.
+    /// Five segments share the popover's width, so the longer titles are shortened on screen.
     var shortTitle: String? {
         switch self {
-        case .needsPush: String(localized: "Push")
-        case .needsPull: String(localized: "Pull")
+        case .needsPush: String(localized: "filter.push", defaultValue: "Push")
+        case .needsPull: String(localized: "filter.pull", defaultValue: "Pull")
         default: nil
         }
     }

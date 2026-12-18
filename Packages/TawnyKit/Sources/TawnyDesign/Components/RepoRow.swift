@@ -27,6 +27,7 @@ public struct RepoRowModel: Sendable, Equatable {
     public var unreachableRemote: String?
     /// The current branch's pull request (Phase 20). The row itself only marks failing checks, with
     /// a glyph when collapsed; expanded, the workspace shows the badge beside its tabs.
+    public var openMRCount = 0
     public var pullRequest: PullRequestBadgeModel?
 
     public init(
@@ -88,6 +89,7 @@ public struct RepoRowModel: Sendable, Equatable {
         if let unreachableRemote {
             parts.append(String(localized: "\(String(describing: unreachableRemote)) not reachable"))
         }
+        if openMRCount > 0 { parts.append("MR \(openMRCount)") }
         if let note = pullRequest?.rowNote {
             parts.append(note)
         }
@@ -180,6 +182,9 @@ public struct RepoRow: View {
                             .fixedSize()
                             .help(String(localized: "Pinned"))
                             .accessibilityHidden(true)
+                    }
+                    if !isExpanded, model.openMRCount > 0 {
+                        StatusPill("MR \(model.openMRCount)", tone: .info).fixedSize()
                     }
                     if !isExpanded, let pullRequest = model.pullRequest, pullRequest.checksFailing {
                         PullRequestChecksGlyph(pullRequest)

@@ -11,6 +11,7 @@ extension AppDelegate {
         if let pullRequests = popoverModel?.pullRequests {
             Task { await pullRequests.refresh(results.map(\.id)) }
         }
+        popoverModel?.refreshInbox()
         let popoverIsOpen = panelHost?.isOpen ?? false
         let rising = results.filter { $0.after > $0.before }.map(\.name)
         UserNotifier.log.debug("""

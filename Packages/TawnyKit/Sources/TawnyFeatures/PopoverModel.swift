@@ -161,9 +161,13 @@ public final class PopoverModel {
         store?.isLoading ?? false
     }
 
+    public var showsMergeRequests = false
+    private var requestSearch = ""
+
     public var searchText: String {
-        get { store?.searchText ?? "" }
+        get { showsMergeRequests ? requestSearch : store?.searchText ?? "" }
         set {
+            if showsMergeRequests { requestSearch = newValue; return }
             guard let store, store.searchText != newValue else { return }
             store.searchText = newValue
             expandedID = nil
@@ -174,6 +178,7 @@ public final class PopoverModel {
         get { store?.filter ?? .all }
         set {
             guard let store else { return }
+            showsMergeRequests = false
             let order = RepoFilter.allCases
             if newValue != store.filter, let old = order.firstIndex(of: store.filter), let new = order.firstIndex(of: newValue) {
                 filterMovedForward = new > old
@@ -221,6 +226,7 @@ public final class PopoverModel {
     public func rowModel(for item: RepoItem) -> RepoRowModel {
         var row = OverviewPresentation.rowModel(item, failure: failures[item.id])
         row.pullRequest = pullRequestBadge(item.id)
+        row.openMRCount = pullRequests?.requestCount(item.id) ?? 0
         return row
     }
 
@@ -236,7 +242,15 @@ public final class PopoverModel {
 
     public func refresh() {
         guard let store, !store.isRefreshingAll else { return }
-        Task { await store.refreshAndFetchAll() }
+        refreshInbox(force: true)
+        if !showsMergeRequests {
+            Task { await store.refreshAndFetchAll() }
+        }
+    }
+
+    public func refreshInbox(force: Bool = false) {
+        guard let store, let pullRequests else { return }
+        Task { await pullRequests.refreshInbox(store, force: force) }
     }
 
     public func fetch(_ id: UUID) {

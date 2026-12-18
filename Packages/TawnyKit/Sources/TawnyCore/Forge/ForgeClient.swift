@@ -25,7 +25,7 @@ public extension ForgeClient {
 /// GitLab through REST (`merge_requests?source_branch=`). The host decides the endpoint: api.github.com,
 /// a GitHub Enterprise server's `/api/graphql`, or a GitLab's `/api/v4`.
 public struct HTTPForgeClient: ForgeClient {
-    private let httpGitLabHost: String?
+    let httpGitLabHost: String?
     let session: URLSession
     let now: @Sendable () -> Date
 
@@ -180,7 +180,7 @@ public struct HTTPForgeClient: ForgeClient {
         return .pullRequest(request)
     }
 
-    private func gitLabGet(
+    func gitLabGet(
         _ path: String,
         query: [(String, String)] = [],
         host: String,
@@ -265,7 +265,7 @@ public struct HTTPForgeClient: ForgeClient {
         }
     }
 
-    private func decode<T: Decodable>(_: T.Type, _ data: Data) throws(ForgeError) -> T {
+    func decode<T: Decodable>(_: T.Type, _ data: Data) throws(ForgeError) -> T {
         do {
             return try JSONDecoder().decode(T.self, from: data)
         } catch {

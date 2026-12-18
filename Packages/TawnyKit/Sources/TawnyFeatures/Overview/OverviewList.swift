@@ -29,6 +29,8 @@ struct OverviewList: View {
                 TawnyButton(String(localized: "Scan Folder…"), action: model.scanFolder)
                 TawnyButton(String(localized: "Add Repository…"), systemImage: "plus", kind: .primary, action: model.addRepository)
             }
+        } else if model.showsMergeRequests {
+            MergeRequestList(model: model)
         } else if model.visibleItems.isEmpty {
             noMatches
         } else {

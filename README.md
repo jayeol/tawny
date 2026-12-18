@@ -124,6 +124,11 @@ Press ⌥⌘M in the commit field for a message in your repository's style. It's
 
 See the current branch's pull or merge request, with its checks and reviews. Turn it on for github.com, gitlab.com, GitHub Enterprise or your own GitLab in Settings → Accounts. Tawny uses your `gh` or `glab` sign-in, or a read-only token you paste.
 
+The **MR** tab lists open GitLab merge requests across all branches of your tracked projects, newest activity first.
+Enable each GitLab host in Settings → Accounts. Search by project, title, number, author or branch.
+Click a card to open it in GitLab. Multiple local checkouts of one project count once. The tab hides the total
+if any project fails to load. Refresh (⌘R) in this tab queries GitLab without fetching Git changes.
+
 ### Git over SSH
 
 Settings → Accounts checks whether SSH works for each site and walks you through what's missing: the host key, a key of your own, and switching repositories from HTTPS. It backs up `~/.ssh/config` before changing it.
