@@ -8,6 +8,16 @@ final class SelfHostedForgeClientTests: XCTestCase {
         HTTPForgeClient(session: StubURLProtocol.session(handler), now: { Date(timeIntervalSince1970: 1000) })
     }
 
+    func testHTTPOnlyForExplicitGitLabHost() async throws {
+        for host in ["git.example.org", "git.example.org.example.org", "git.example.org:8443"] {
+            let session = StubURLProtocol.session { _ in .init(body: #"{"username":"test"}"#) }
+            let client = HTTPForgeClient(session: session, httpGitLabHost: "git.example.org")
+            _ = try await client.verify(ForgeAccount(kind: .gitlab, host: host), token: "test")
+            let scheme = host == "git.example.org" ? "http" : "https"
+            XCTAssertEqual(StubURLProtocol.requests.last?.url?.absoluteString, "\(scheme)://\(host)/api/v4/user")
+        }
+    }
+
     func testSelfHostedGitLabIsAskedOnItsOwnHost() async throws {
         let client = client { request in
             .init(body: request.url?.path.hasSuffix("merge_requests") == true ? "[]" : #"{"default_branch":"main"}"#)

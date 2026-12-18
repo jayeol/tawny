@@ -25,10 +25,18 @@ public extension ForgeClient {
 /// GitLab through REST (`merge_requests?source_branch=`). The host decides the endpoint: api.github.com,
 /// a GitHub Enterprise server's `/api/graphql`, or a GitLab's `/api/v4`.
 public struct HTTPForgeClient: ForgeClient {
+    private let httpGitLabHost: String?
     let session: URLSession
     let now: @Sendable () -> Date
 
     public init(session: URLSession = HTTPForgeClient.defaultSession, now: @escaping @Sendable () -> Date = Date.init) {
+        self.init(session: session, httpGitLabHost: Bundle.main.object(
+            forInfoDictionaryKey: "TawnyHTTPGitLabHost"
+        ) as? String, now: now)
+    }
+
+    init(session: URLSession, httpGitLabHost: String?, now: @escaping @Sendable () -> Date = Date.init) {
+        self.httpGitLabHost = httpGitLabHost
         self.session = session
         self.now = now
     }
@@ -180,7 +188,8 @@ public struct HTTPForgeClient: ForgeClient {
     ) async throws(ForgeError) -> Data {
         let root = ForgeKind.gitlab.apiURL(host: host)
         var components = URLComponents()
-        components.scheme = root.scheme
+        // Opt in only for read requests to one exact host. Never fall back on TLS failure.
+        components.scheme = host == httpGitLabHost ? "http" : root.scheme
         components.host = root.host
         components.port = root.port
         components.percentEncodedPath = root.path + "/" + path
@@ -207,7 +216,8 @@ public struct HTTPForgeClient: ForgeClient {
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await session.data(for: request)
+            let delegate = request.url?.scheme == "http" ? NoRedirect() : nil
+            (data, response) = try await session.data(for: request, delegate: delegate)
         } catch {
             if Task.isCancelled || (error as? URLError)?.code == .cancelled {
                 throw .cancelled
@@ -376,3 +386,14 @@ struct GitLabMergeRequest: Decodable {
 }
 
 // swiftlint:enable identifier_name
+
+// Never forward PRIVATE-TOKEN to a redirect target from an unauthenticated HTTP response.
+private final class NoRedirect: NSObject, URLSessionTaskDelegate {
+    func urlSession(
+        _ session: URLSession, task: URLSessionTask,
+        willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest,
+        completionHandler: @escaping @Sendable (URLRequest?) -> Void
+    ) {
+        completionHandler(nil)
+    }
+}

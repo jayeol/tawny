@@ -179,3 +179,17 @@ Pull requests are welcome: branch from `develop` and open them against `develop`
 MIT. See [LICENSE](LICENSE).
 
 Tawny is an independent project. It isn't affiliated with or endorsed by the Git project.
+
+### Opt in to an HTTP-only GitLab server (local builds)
+
+HTTPS is the default. HTTP exposes your token and repository data to anyone on the network path.
+Prefer TLS. If required, use a read-only token on a trusted network. Before signing your local build,
+add both entries to the app's Info.plist (replace the example host in both places).
+
+```sh
+plutil -insert TawnyHTTPGitLabHost -string git.example.org "$APP/Contents/Info.plist"
+plutil -insert NSAppTransportSecurity -json '{"NSExceptionDomains":{"git.example.org":{"NSExceptionAllowsInsecureHTTPLoads":true}}}' "$APP/Contents/Info.plist"
+```
+
+Only GitLab account checks and merge request reads for this exact host use HTTP.
+Redirects are blocked. SSH key uploads still require HTTPS. Do not commit private hostnames or tokens.
