@@ -316,7 +316,7 @@ public final class PopoverModel {
     public func copyPath(_ id: UUID) {
         guard let item = item(id) else { return }
         launcher.copy(item.repository.path.path)
-        showFooter("Copied \(OverviewPresentation.abbreviatedPath(item.repository.path)).", isSuccess: true)
+        showFooter(String(localized: "Copied \(String(describing: OverviewPresentation.abbreviatedPath(item.repository.path)))."), isSuccess: true)
     }
 
     // MARK: - Footer

@@ -33,7 +33,7 @@ struct RepositoriesPane: View {
         VStack(alignment: .leading, spacing: TawnySpace.s10) {
             Group {
                 if model.items.isEmpty, model.groups.isEmpty {
-                    Text("No repositories yet. Add one, or scan a folder such as ~/code.")
+                    Text(String(localized: "No repositories yet. Add one, or scan a folder such as ~/code."))
                         .foregroundStyle(TawnyColor.textSecondary)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .background(.background, in: RoundedRectangle(cornerRadius: TawnyRadius.sm))
@@ -45,18 +45,18 @@ struct RepositoriesPane: View {
             .frame(height: Self.listHeight)
 
             HStack(spacing: TawnySpace.s8) {
-                Button("Add Repository…") { run { await model.addRepositoryFromPicker() } }
+                Button(String(localized: "Add Repository…")) { run { await model.addRepositoryFromPicker() } }
                     .accessibilityIdentifier("settings-add")
-                Button("Scan Folder…") { run { await model.scanFolderFromPicker() } }
+                Button(String(localized: "Scan Folder…")) { run { await model.scanFolderFromPicker() } }
                     .accessibilityIdentifier("settings-scan")
                 Spacer()
-                Button("New Group") {
-                    if let group = model.store?.addGroup(named: "New Group") {
+                Button(String(localized: "New Group")) {
+                    if let group = model.store?.addGroup(named: String(localized: "New Group")) {
                         expanded = .group(group.id)
                     }
                 }
                 .accessibilityIdentifier("settings-new-group")
-                Button("Group by Folder…") { suggestions = model.store?.folderSuggestions ?? [] }
+                Button(String(localized: "Group by Folder…")) { suggestions = model.store?.folderSuggestions ?? [] }
                     .disabled(model.items.count < 2)
                     .accessibilityIdentifier("settings-group-by-folder")
             }
@@ -69,10 +69,10 @@ struct RepositoriesPane: View {
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("settings-repositories-message")
             }
-            Text("""
+            Text(String(localized: "settings.RepositoriesPane.help", defaultValue: """
             Click a repository or group for its options. Removing a repository only takes it out of Tawny; the folder \
             and its Git data aren’t touched.
-            """)
+            """))
             .font(.callout)
             .foregroundStyle(TawnyColor.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
@@ -93,7 +93,7 @@ struct RepositoriesPane: View {
         let groups = model.groups
         let known = Set(groups.map(\.id))
         let ungrouped = model.items.filter { $0.repository.groupID.map { !known.contains($0) } ?? true }
-        return SettingsRowList(identifier: "settings-repositories", label: "Repositories") {
+        return SettingsRowList(identifier: "settings-repositories", label: String(localized: "Repositories")) {
             ForEach(groups) { group in
                 let members = model.items.filter { $0.repository.groupID == group.id }
                 groupRow(group, count: members.count)
@@ -102,7 +102,7 @@ struct RepositoriesPane: View {
                 }
             }
             if !groups.isEmpty, !ungrouped.isEmpty {
-                Text("Not in a group")
+                Text(String(localized: "Not in a group"))
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(TawnyColor.textSecondary)
                     .padding(.horizontal, TawnySpace.s10)
@@ -182,12 +182,12 @@ private struct GroupLine: View {
                 .frame(width: 18)
             Text(group.name)
                 .fontWeight(.semibold)
-            Text(count == 1 ? "1 repository" : "\(count) repositories")
+            Text(count == 1 ? String(localized: "1 repository") : String(localized: "\(String(describing: count)) repositories"))
                 .font(.caption)
                 .foregroundStyle(TawnyColor.textSecondary)
             Spacer()
             if !group.settings.isDefault {
-                Text("Own settings")
+                Text(String(localized: "Own settings"))
                     .font(.caption)
                     .foregroundStyle(TawnyColor.textSecondary)
             }
@@ -218,11 +218,11 @@ struct RepositoryLine: View {
                 Image(systemName: "pin.fill")
                     .font(.caption)
                     .foregroundStyle(TawnyColor.textSecondary)
-                    .accessibilityLabel("Pinned")
+                    .accessibilityLabel(String(localized: "Pinned"))
             }
             Spacer()
             if isMissing {
-                Text("Folder not found")
+                Text(String(localized: "Folder not found"))
                     .font(.caption)
                     .foregroundStyle(TawnyColor.warning)
             }
@@ -240,11 +240,11 @@ private struct RepositoryOptions: View {
     var body: some View {
         HStack(spacing: TawnySpace.s8) {
             if !model.groups.isEmpty {
-                Picker("Group", selection: Binding(
+                Picker(String(localized: "Group"), selection: Binding(
                     get: { item.repository.groupID },
                     set: { model.move(item.id, toGroup: $0) }
                 )) {
-                    Text("None").tag(UUID?.none)
+                    Text(String(localized: "None")).tag(UUID?.none)
                     Divider()
                     ForEach(model.groups) { group in
                         Text(group.name).tag(UUID?.some(group.id))
@@ -257,7 +257,7 @@ private struct RepositoryOptions: View {
             PinButton(model: model, item: item)
                 .labelStyle(.titleOnly)
                 .accessibilityIdentifier("settings-pin")
-            Button("Remove from Tawny…", action: onRemove)
+            Button(String(localized: "Remove from Tawny…"), action: onRemove)
                 .accessibilityIdentifier("settings-remove")
         }
     }

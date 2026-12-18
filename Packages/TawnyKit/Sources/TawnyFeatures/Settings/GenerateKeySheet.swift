@@ -30,38 +30,38 @@ struct GenerateKeySheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: TawnySpace.s12) {
-            Text("Generate SSH Key")
+            Text(String(localized: "Generate SSH Key"))
                 .font(.headline)
-            Text("Tawny makes an ed25519 key at \(ssh.display(ssh.keyURL(for: account))) for \(account.hostname).")
+            Text(String(localized: "Tawny makes an ed25519 key at \(String(describing: ssh.display(ssh.keyURL(for: account)))) for \(String(describing: account.hostname))."))
                 .fixedSize(horizontal: false, vertical: true)
 
             Form {
-                SecureField("Passphrase", text: $passphrase, prompt: Text("Optional"))
+                SecureField(String(localized: "Passphrase"), text: $passphrase, prompt: Text(String(localized: "Optional")))
                     .accessibilityIdentifier("ssh-passphrase")
-                SecureField("Confirm", text: $confirmation)
+                SecureField(String(localized: "Confirm"), text: $confirmation)
                     .onSubmit(generate)
                     .accessibilityIdentifier("ssh-passphrase-confirm")
             }
             .onChange(of: passphrase) { showsMismatch = false }
             .onChange(of: confirmation) { showsMismatch = false }
 
-            Text("A passphrase protects the key file. It’s saved in your Keychain, so Git doesn’t ask for it.")
+            Text(String(localized: "A passphrase protects the key file. It’s saved in your Keychain, so Git doesn’t ask for it."))
                 .font(.callout)
                 .foregroundStyle(TawnyColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             if let addition {
-                Toggle("Add it to \(ssh.display(ssh.configURL))", isOn: $addToConfig)
+                Toggle(String(localized: "Add it to \(String(describing: ssh.display(ssh.configURL)))"), isOn: $addToConfig)
                     .accessibilityIdentifier("ssh-add-config")
                 if addToConfig {
                     SSHConfigPreview(path: ssh.display(ssh.configURL), addition: addition)
                 }
             }
 
-            Toggle("Add the public key to your \(account.siteName) account", isOn: $upload)
+            Toggle(String(localized: "Add the public key to your \(String(describing: account.siteName)) account"), isOn: $upload)
                 .accessibilityIdentifier("ssh-upload-toggle")
             if upload, !hasToken {
-                Text("Without a token, the key is copied and \(account.siteName)’s SSH keys page opens for you to paste it.")
+                Text(String(localized: "Without a token, the key is copied and \(String(describing: account.siteName))’s SSH keys page opens for you to paste it."))
                     .font(.callout)
                     .foregroundStyle(TawnyColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -69,7 +69,7 @@ struct GenerateKeySheet: View {
 
             if showsMismatch {
                 Label(
-                    "The passphrases don’t match. Type the same one twice, or leave both empty.",
+                    String(localized: "The passphrases don’t match. Type the same one twice, or leave both empty."),
                     systemImage: "exclamationmark.triangle.fill"
                 )
                 .foregroundStyle(TawnyColor.warning)
@@ -79,9 +79,9 @@ struct GenerateKeySheet: View {
 
             HStack {
                 Spacer()
-                Button("Cancel", role: .cancel) { dismiss() }
+                Button(String(localized: "Cancel"), role: .cancel) { dismiss() }
                     .keyboardShortcut(.cancelAction)
-                Button("Generate Key", action: generate)
+                Button(String(localized: "Generate Key"), action: generate)
                     .keyboardShortcut(.defaultAction)
                     .accessibilityIdentifier("ssh-generate-confirm")
             }
@@ -110,14 +110,14 @@ struct SSHConfigSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: TawnySpace.s12) {
-            Text("Add to SSH Config")
+            Text(String(localized: "Add to SSH Config"))
                 .font(.headline)
             SSHConfigPreview(path: path, addition: addition)
             HStack {
                 Spacer()
-                Button("Cancel", role: .cancel) { dismiss() }
+                Button(String(localized: "Cancel"), role: .cancel) { dismiss() }
                     .keyboardShortcut(.cancelAction)
-                Button("Add to SSH Config") {
+                Button(String(localized: "Add to SSH Config")) {
                     onAdd()
                     dismiss()
                 }
@@ -137,7 +137,7 @@ private struct SSHConfigPreview: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: TawnySpace.s6) {
-            Text("\(path) is backed up beside it, then this is added at its end:")
+            Text(String(localized: "\(String(describing: path)) is backed up beside it, then this is added at its end:"))
                 .font(.callout)
                 .foregroundStyle(TawnyColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)

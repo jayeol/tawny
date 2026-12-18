@@ -51,7 +51,7 @@ public struct CommitDetailModel: Sendable, Equatable {
     /// "3 files changed"
     var filesTitle: String {
         let count = files.count + moreFiles
-        return "\(count) \(count == 1 ? "file" : "files") changed"
+        return String(localized: "count.filesChanged", defaultValue: "\(count) \(count == 1 ? "file" : "files") changed")
     }
 
     var additions: Int {
@@ -114,7 +114,7 @@ public struct CommitHeader: View {
                 .foregroundStyle(isPushed ? TawnyColor.textSecondary : TawnyColor.accent)
                 .accessibilityHidden(true)
             HStack(spacing: TawnySpace.s2) {
-                Text("Commit")
+                Text(String(localized: "Commit"))
                     .font(TawnyType.repoName.font)
                     .foregroundStyle(TawnyColor.textPrimary)
                 Text(shortHash)
@@ -122,13 +122,13 @@ public struct CommitHeader: View {
                     .foregroundStyle(TawnyColor.textPrimary)
                     .textSelection(.enabled)
                     .padding(.leading, TawnySpace.s2)
-                TawnyButton(systemImage: "doc.on.doc", label: "Copy Commit Hash", action: onCopy)
+                TawnyButton(systemImage: "doc.on.doc", label: String(localized: "Copy Commit Hash"), action: onCopy)
                     .accessibilityIdentifier("copy-commit-hash")
             }
             .fixedSize()
             .layoutPriority(1)
             if !isPushed {
-                Text("Not pushed")
+                Text(String(localized: "Not pushed"))
                     .font(TawnyType.label.font)
                     .foregroundStyle(TawnyColor.accentText)
                     .padding(.horizontal, TawnySpace.s6)
@@ -138,11 +138,11 @@ public struct CommitHeader: View {
             }
             Spacer(minLength: TawnySpace.s8)
             if let webName {
-                TawnyButton(systemImage: "safari", label: "Open on \(webName)", action: onOpenWeb)
+                TawnyButton(systemImage: "safari", label: String(localized: "Open on \(String(describing: webName))"), action: onOpenWeb)
                     .accessibilityIdentifier("open-on-web")
             }
             revertButton
-            TawnyButton(systemImage: "xmark", label: "Close Commit", action: onClose)
+            TawnyButton(systemImage: "xmark", label: String(localized: "Close Commit"), action: onClose)
                 .accessibilityIdentifier("close-commit")
         }
         .padding(.leading, TawnySpace.s14)
@@ -157,20 +157,20 @@ public struct CommitHeader: View {
             EmptyView()
         case .available:
             TawnyButton(
-                "Revert…",
+                String(localized: "Revert…"),
                 size: .small,
-                loadingTitle: isReverting ? "Reverting…" : nil,
+                loadingTitle: isReverting ? String(localized: "Reverting…") : nil,
                 loadingActivity: .commit,
                 action: onRevert
             )
             .fixedSize()
-            .help("Make a new commit that undoes this one")
+            .help(String(localized: "Make a new commit that undoes this one"))
             .accessibilityIdentifier("revert-commit")
         case let .unavailable(reason):
             TawnyButton(
-                "Revert…",
+                String(localized: "Revert…"),
                 size: .small,
-                loadingTitle: isReverting ? "Reverting…" : nil,
+                loadingTitle: isReverting ? String(localized: "Reverting…") : nil,
                 loadingActivity: .commit,
                 action: onRevert
             )
@@ -238,7 +238,7 @@ public struct CommitDetailView<Notice: View>: View {
                             .accessibilityIdentifier("commit-file-\(file.path)")
                     }
                     if model.moreFiles > 0 {
-                        Text("and \(model.moreFiles) more \(model.moreFiles == 1 ? "file" : "files")")
+                        Text(String(localized: "count.moreFiles", defaultValue: "and \(model.moreFiles) more \(model.moreFiles == 1 ? "file" : "files")"))
                             .font(TawnyType.meta.font)
                             .foregroundStyle(TawnyColor.textSecondary)
                             .padding(.horizontal, TawnySpace.s14)
@@ -247,7 +247,7 @@ public struct CommitDetailView<Notice: View>: View {
                 }
                 .padding(.bottom, TawnySpace.s12)
                 .accessibilityElement(children: .contain)
-                .accessibilityLabel("Commit details")
+                .accessibilityLabel(String(localized: "Commit details"))
             }
             .onChange(of: focus) { _, path in
                 if let path {

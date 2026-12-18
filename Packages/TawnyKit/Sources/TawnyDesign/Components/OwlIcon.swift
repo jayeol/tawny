@@ -9,11 +9,11 @@ public enum OwlState: String, Sendable, CaseIterable {
     /// VoiceOver label, from the design.
     public var accessibilityLabel: String {
         switch self {
-        case .asleep: "Tawny, all repositories clean and synced"
-        case .awake: "Tawny, uncommitted changes"
-        case .push: "Tawny, commits to push"
-        case .pull: "Tawny, commits to pull"
-        case .error: "Tawny, a repository needs attention"
+        case .asleep: String(localized: "Tawny, all repositories clean and synced")
+        case .awake: String(localized: "Tawny, uncommitted changes")
+        case .push: String(localized: "Tawny, commits to push")
+        case .pull: String(localized: "Tawny, commits to pull")
+        case .error: String(localized: "Tawny, a repository needs attention")
         }
     }
 

@@ -17,7 +17,7 @@ public struct GitEnvironment: Sendable, Equatable {
     public var summary: String {
         switch status {
         case let .available(path, version): "\(version) · \(path)"
-        case .notFound: "Git not found"
+        case .notFound: String(localized: "Git not found")
         case let .failed(path, message): "\(path): \(message)"
         }
     }

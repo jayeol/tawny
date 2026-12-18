@@ -17,13 +17,13 @@ final class OwlMenu: NSObject {
         let menu = NSMenu()
         if let release = updates.availableUpdate {
             let version = AppVersion(release.version)?.description ?? release.version
-            menu.addItem(item("Download Tawny \(version)…", #selector(downloadUpdate)))
+            menu.addItem(item(String(localized: "Download Tawny \(String(describing: version))…"), #selector(downloadUpdate)))
             menu.addItem(.separator())
         }
-        menu.addItem(item("Settings…", #selector(openSettings), key: ","))
-        menu.addItem(item("Check for Updates…", #selector(checkForUpdates)))
+        menu.addItem(item(String(localized: "Settings…"), #selector(openSettings), key: ","))
+        menu.addItem(item(String(localized: "Check for Updates…"), #selector(checkForUpdates)))
         menu.addItem(.separator())
-        menu.addItem(item("Quit Tawny", #selector(quit), key: "q"))
+        menu.addItem(item(String(localized: "Quit Tawny"), #selector(quit), key: "q"))
         menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.height + 5), in: button)
     }
 

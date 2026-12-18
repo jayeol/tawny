@@ -14,54 +14,54 @@ struct GitRefreshPane: View {
     var body: some View {
         Form {
             Section {
-                Picker("Fetch automatically", selection: $settings.autoFetchInterval) {
+                Picker(String(localized: "Fetch automatically"), selection: $settings.autoFetchInterval) {
                     ForEach(AutoFetchInterval.allCases, id: \.self) { interval in
                         Text(Self.title(interval)).tag(interval)
                     }
                 }
                 .accessibilityIdentifier("auto-fetch-picker")
-                LabeledContent("Last fetch") {
+                LabeledContent(String(localized: "Last fetch")) {
                     TimelineView(.periodic(from: .now, by: 30)) { context in
                         Text(lastFetchText(now: context.date))
                     }
                 }
             } header: {
-                Text("Fetching")
+                Text(String(localized: "Fetching"))
             } footer: {
-                Text("""
+                Text(String(localized: "settings.GitRefreshPane.help", defaultValue: """
                 Fetching downloads new commits from your remotes so Tawny can show what’s incoming. \
                 It never changes your files or branches: Pull does that.
-                """)
+                """))
                 .foregroundStyle(TawnyColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             }
 
             Section {
-                Toggle("Refresh when files change", isOn: $settings.refreshesOnFileChange)
+                Toggle(String(localized: "Refresh when files change"), isOn: $settings.refreshesOnFileChange)
                     .accessibilityIdentifier("file-watching-toggle")
             } header: {
-                Text("Status")
+                Text(String(localized: "Status"))
             } footer: {
                 Text(
                     settings.refreshesOnFileChange
-                        ? "Tawny updates a repository a moment after you save a file or run Git in Terminal."
-                        : "Tawny updates repositories when you press Refresh, after an action, and on each fetch."
+                        ? String(localized: "Tawny updates a repository a moment after you save a file or run Git in Terminal.")
+                        : String(localized: "Tawny updates repositories when you press Refresh, after an action, and on each fetch.")
                 )
                 .foregroundStyle(TawnyColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             }
 
             Section {
-                LabeledContent("Path to git") {
+                LabeledContent(String(localized: "Path to git")) {
                     HStack(spacing: TawnySpace.s6) {
-                        TextField("Path to git", text: $pathText, prompt: Text("Automatic"))
+                        TextField(String(localized: "Path to git"), text: $pathText, prompt: Text(String(localized: "Automatic")))
                             .labelsHidden()
                             .textFieldStyle(.roundedBorder)
                             .multilineTextAlignment(.leading)
                             .frame(minWidth: 180)
                             .onSubmit(applyPath)
                             .accessibilityIdentifier("git-path-field")
-                        Button("Choose…", action: choosePath)
+                        Button(String(localized: "Choose…"), action: choosePath)
                     }
                 }
                 // Holds its line while Git is checked, so the window doesn't jump when the result arrives.
@@ -73,7 +73,7 @@ struct GitRefreshPane: View {
                         )
                         .foregroundStyle(gitStatus.isProblem ? TawnyColor.warning : TawnyColor.textSecondary)
                     } else {
-                        Label("Looking for Git…", systemImage: "ellipsis.circle")
+                        Label(String(localized: "Looking for Git…"), systemImage: "ellipsis.circle")
                             .foregroundStyle(TawnyColor.textSecondary)
                     }
                 }
@@ -81,7 +81,7 @@ struct GitRefreshPane: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("git-status")
                 if settings.gitPath != nil {
-                    Button("Find Git Automatically") {
+                    Button(String(localized: "Find Git Automatically")) {
                         pathText = ""
                         applyPath()
                     }
@@ -89,7 +89,7 @@ struct GitRefreshPane: View {
             } header: {
                 Text("Git")
             } footer: {
-                Text("Leave empty and Tawny looks in Homebrew’s folders, then uses the Xcode Command Line Tools.")
+                Text(String(localized: "Leave empty and Tawny looks in Homebrew’s folders, then uses the Xcode Command Line Tools."))
                     .foregroundStyle(TawnyColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -100,12 +100,12 @@ struct GitRefreshPane: View {
     }
 
     static func title(_ interval: AutoFetchInterval) -> String {
-        interval == .off ? "Off" : "Every \(interval.rawValue) minutes"
+        interval == .off ? String(localized: "Off") : String(localized: "Every \(String(describing: interval.rawValue)) minutes")
     }
 
     private func lastFetchText(now: Date) -> String {
         let latest = model.items.compactMap(\.snapshot.lastFetched).max()
-        return OverviewPresentation.updatedText(latest, now: now) ?? "Not yet"
+        return OverviewPresentation.updatedText(latest, now: now) ?? String(localized: "Not yet")
     }
 
     private func applyPath() {
@@ -118,9 +118,9 @@ struct GitRefreshPane: View {
 
     private func choosePath() {
         let picker = NSOpenPanel()
-        picker.title = "Choose Git"
-        picker.prompt = "Choose"
-        picker.message = "Choose the git program Tawny should use."
+        picker.title = String(localized: "Choose Git")
+        picker.prompt = String(localized: "Choose")
+        picker.message = String(localized: "Choose the git program Tawny should use.")
         picker.canChooseFiles = true
         picker.canChooseDirectories = false
         picker.showsHiddenFiles = true
@@ -143,17 +143,17 @@ struct GitStatusLine: Equatable {
     ) async -> GitStatusLine {
         let located = GitLocator.locate(preferredPath: preferredPath, isUsable: isUsable)
         if let preferredPath, !isUsable(preferredPath) {
-            let fallback = located.map { "Using \($0.path) instead." } ?? "Tawny can’t find another one."
-            return GitStatusLine(text: "There’s no git Tawny can run at \(preferredPath). \(fallback)", isProblem: true)
+            let fallback = located.map { String(localized: "Using \(String(describing: $0.path)) instead.") } ?? String(localized: "Tawny can’t find another one.")
+            return GitStatusLine(text: String(localized: "There’s no git Tawny can run at \(String(describing: preferredPath)). \(String(describing: fallback))"), isProblem: true)
         }
         guard let located else {
             return GitStatusLine(
-                text: "Tawny can’t find Git. Install the Xcode Command Line Tools, or choose a git above.",
+                text: String(localized: "Tawny can’t find Git. Install the Xcode Command Line Tools, or choose a git above."),
                 isProblem: true
             )
         }
         let result = try? await GitRunner(executableURL: located).run(["--version"], timeout: .seconds(5))
         let version = result?.succeeded == true ? result?.output.trimmingCharacters(in: .whitespacesAndNewlines) : nil
-        return GitStatusLine(text: "Using \(located.path)" + (version.map { " (\($0))" } ?? ""), isProblem: false)
+        return GitStatusLine(text: String(localized: "Using \(String(describing: located.path))") + (version.map { " (\($0))" } ?? ""), isProblem: false)
     }
 }

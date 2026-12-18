@@ -19,7 +19,7 @@ public struct OpenMenuButton: View {
     /// The menu's chevron. AppKit's menu button names itself from its image's description, not from
     /// SwiftUI's label: the symbol's own reads "go down".
     @MainActor static let chevron: NSImage = {
-        let image = NSImage(systemSymbolName: "chevron.down", accessibilityDescription: "Other Places to Open")
+        let image = NSImage(systemSymbolName: "chevron.down", accessibilityDescription: String(localized: "Other Places to Open"))
             ?? NSImage()
         // Coloured here too: AppKit draws it, so SwiftUI's foreground style doesn't reach it.
         let configuration = NSImage.SymbolConfiguration(pointSize: 9, weight: .semibold)
@@ -66,8 +66,8 @@ public struct OpenMenuButton: View {
                     .fixedSize()
                     .frame(width: 18, height: TawnySize.controlHeight)
                     .foregroundStyle(TawnyColor.textSecondary)
-                    .help("Other places to open it")
-                    .accessibilityLabel("Other Places to Open")
+                    .help(String(localized: "Other places to open it"))
+                    .accessibilityLabel(String(localized: "Other Places to Open"))
                 }
             }
         }

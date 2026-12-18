@@ -28,9 +28,9 @@ public struct BranchRowModel: Identifiable, Equatable, Sendable {
         if accessibilityLabel.isEmpty {
             var parts = [name]
             if isCurrent {
-                parts.append("current branch")
+                parts.append(String(localized: "current branch"))
             } else if isRemote {
-                parts.append("remote branch")
+                parts.append(String(localized: "remote branch"))
             }
             if !age.isEmpty {
                 parts.append(age)
@@ -121,9 +121,9 @@ public struct BranchButton: View {
             }
         }
         .trackingHover($isHovered)
-        .help(disabledReason ?? (isOpen ? "Close branch switcher" : "Switch branch (⌘B)"))
-        .accessibilityLabel(isDetached ? title : "Branch \(title)")
-        .accessibilityHint(disabledReason ?? (isOpen ? "Closes the branch switcher" : "Opens the branch switcher"))
+        .help(disabledReason ?? (isOpen ? String(localized: "Close branch switcher") : String(localized: "Switch branch (⌘B)")))
+        .accessibilityLabel(isDetached ? title : String(localized: "Branch \(String(describing: title))"))
+        .accessibilityHint(disabledReason ?? (isOpen ? String(localized: "Closes the branch switcher") : String(localized: "Opens the branch switcher")))
         .accessibilityIdentifier("branch-button")
     }
 

@@ -107,14 +107,14 @@ public struct InlineFeedback<Actions: View>: View {
                     Image(systemName: "chevron.right")
                         .font(.system(size: 8, weight: .semibold))
                         .rotationEffect(.degrees(showsDetails ? 90 : 0))
-                    Text("Technical details")
+                    Text(String(localized: "Technical details"))
                 }
                 .font(TawnyType.label.font)
                 .foregroundStyle(TawnyColor.textSecondary)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Technical details")
+            .accessibilityLabel(String(localized: "Technical details"))
             .accessibilityValue(showsDetails ? "shown" : "hidden")
 
             if showsDetails {

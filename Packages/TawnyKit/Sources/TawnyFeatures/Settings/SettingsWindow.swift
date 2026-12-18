@@ -37,17 +37,17 @@ public enum SettingsWindow {
             notifications: notifications
         )
         let tabs = SettingsTabsController(panes: [
-            pane("General", "gearshape", general),
-            pane("Appearance", "circle.lefthalf.filled", AppearancePane(settings: settings)),
-            pane("Repositories", "folder", RepositoriesPane(model: model, settings: settings), scrolls: true),
-            pane("Git & Refresh", "arrow.triangle.2.circlepath", GitRefreshPane(model: model, settings: settings)),
+            pane(String(localized: "General"), "gearshape", general),
+            pane(String(localized: "Appearance"), "circle.lefthalf.filled", AppearancePane(settings: settings)),
+            pane(String(localized: "Repositories"), "folder", RepositoriesPane(model: model, settings: settings), scrolls: true),
+            pane(String(localized: "Git & Refresh"), "arrow.triangle.2.circlepath", GitRefreshPane(model: model, settings: settings)),
             pane(
-                "Accounts",
+                String(localized: "Accounts"),
                 "person.crop.circle",
                 AccountsPane(settings: settings, pullRequests: model.pullRequests, repositories: model.store),
                 scrolls: true
             ),
-            pane("Commit Messages", "sparkles", CommitMessagesPane(settings: settings, service: model.commitMessages)),
+            pane(String(localized: "Commit Messages"), "sparkles", CommitMessagesPane(settings: settings, service: model.commitMessages)),
         ])
 
         let window = NSWindow(contentViewController: tabs)
@@ -83,7 +83,7 @@ public enum SettingsWindow {
 
     /// Switches an open Settings window to `pane`.
     public static func show(_ pane: SettingsPane, in window: NSWindow) {
-        (window.contentViewController as? SettingsTabsController)?.select(title: pane.rawValue)
+        (window.contentViewController as? SettingsTabsController)?.select(title: NSLocalizedString(pane.rawValue, comment: "Settings tab"))
     }
 
     /// `scrolls`: whether scrolling stays on inside the pane. The forms fit their pane, so it's off

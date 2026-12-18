@@ -37,16 +37,16 @@ public enum ForgeKind: String, Sendable, Codable, CaseIterable, Identifiable {
     /// Each forge's own word: GitHub has pull requests, GitLab merge requests.
     public var requestNoun: String {
         switch self {
-        case .github: "pull request"
-        case .gitlab: "merge request"
+        case .github: String(localized: "pull request")
+        case .gitlab: String(localized: "merge request")
         }
     }
 
     /// "Pull Request", for menu items.
     public var requestTitle: String {
         switch self {
-        case .github: "Pull Request"
-        case .gitlab: "Merge Request"
+        case .github: String(localized: "Pull Request")
+        case .gitlab: String(localized: "Merge Request")
         }
     }
 

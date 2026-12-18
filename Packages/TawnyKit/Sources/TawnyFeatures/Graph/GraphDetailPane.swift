@@ -52,10 +52,10 @@ struct GraphDetailPane: View {
             separator
             switch model.detailState {
             case .idle, .loading:
-                DelayedSpinner(label: "Loading the commit")
+                DelayedSpinner(label: String(localized: "Loading the commit"))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             case let .failed(message):
-                DiffNotice(systemImage: "exclamationmark.triangle", title: "Couldn’t show the commit", detail: message)
+                DiffNotice(systemImage: "exclamationmark.triangle", title: String(localized: "Couldn’t show the commit"), detail: message)
             case let .loaded(detail):
                 CommitDetailView(
                     CommitPresentation.model(detail, isPushed: true),
@@ -76,10 +76,10 @@ struct GraphDetailPane: View {
             }
         } else {
             VStack(spacing: TawnySpace.s4) {
-                Text("Select a commit")
+                Text(String(localized: "Select a commit"))
                     .font(TawnyType.body.font.weight(.medium))
                     .foregroundStyle(TawnyColor.textPrimary)
-                Text("Choose any commit in the graph to inspect its message and changed files.")
+                Text(String(localized: "Choose any commit in the graph to inspect its message and changed files."))
                     .font(TawnyType.meta.font)
                     .foregroundStyle(TawnyColor.textSecondary)
                     .multilineTextAlignment(.center)
@@ -101,7 +101,7 @@ struct GraphDetailPane: View {
             openTargets: [],
             onOpen: { _ in },
             onClose: { model.closeCommitFile() },
-            back: (label: "Back to Commit \(shortHash)", action: { model.closeCommitFile() }),
+            back: (label: String(localized: "Back to Commit \(String(describing: shortHash))"), action: { model.closeCommitFile() }),
             layout: settings?.diffLayout,
             onToggleLayout: { settings?.toggleDiffLayout() }
         )
@@ -109,9 +109,9 @@ struct GraphDetailPane: View {
         Group {
             switch file.state {
             case .loading:
-                DelayedSpinner(label: "Loading the diff")
+                DelayedSpinner(label: String(localized: "Loading the diff"))
             case let .failed(message):
-                DiffNotice(systemImage: "exclamationmark.triangle", title: "Couldn’t show the diff", detail: message)
+                DiffNotice(systemImage: "exclamationmark.triangle", title: String(localized: "Couldn’t show the diff"), detail: message)
             case let .loaded(diff):
                 if let notice = DiffPresentation.notice(diff, CommitPresentation.change(file.file)) {
                     DiffNotice(systemImage: notice.systemImage, title: notice.title, detail: notice.detail)

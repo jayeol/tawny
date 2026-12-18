@@ -14,13 +14,13 @@ struct TawnyApp: App {
             // When a graph window is open Tawny switches to `.regular` and exposes its top menu bar.
             // Rebind Settings… (⌘,) to our AppKit Settings window and provide File → Close Window (⌘W).
             CommandGroup(replacing: .appSettings) {
-                Button("Settings…") {
+                Button(String(localized: "Settings…")) {
                     appDelegate.showSettings()
                 }
                 .keyboardShortcut(",", modifiers: .command)
             }
             CommandGroup(replacing: .saveItem) {
-                Button("Close Window") {
+                Button(String(localized: "Close Window")) {
                     NSApp.keyWindow?.performClose(nil)
                 }
                 .keyboardShortcut("w", modifiers: .command)

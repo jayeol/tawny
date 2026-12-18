@@ -54,7 +54,7 @@ public struct FileRow: View {
     public init(
         _ model: FileRowModel,
         isIncluded: Binding<Bool>,
-        openLabel: String = "Open",
+        openLabel: String = String(localized: "Open"),
         onOpen: @escaping () -> Void,
         onDiscard: (() -> Void)?,
         isSelected: Bool = false,
@@ -76,7 +76,7 @@ public struct FileRow: View {
     public var body: some View {
         let (directory, file) = model.directoryAndFile
         HStack(spacing: TawnySpace.s8) {
-            Toggle(isOn: $isIncluded) { Text("Include \(model.path) in commit") }
+            Toggle(isOn: $isIncluded) { Text(String(localized: "Include \(String(describing: model.path)) in commit")) }
                 .toggleStyle(.tawnyCheckbox)
                 .frame(width: 16)
             StatusMarker(model.status)
@@ -153,7 +153,7 @@ public struct FileRow: View {
 
         func body(content: Content) -> some View {
             if let onSelect {
-                content.accessibilityAction(named: isSelected ? "Hide Diff" : "Show Diff", onSelect)
+                content.accessibilityAction(named: isSelected ? String(localized: "Hide Diff") : String(localized: "Show Diff"), onSelect)
             } else {
                 content
             }
@@ -172,7 +172,7 @@ public struct FileRow: View {
                 if let onDiscard {
                     actionButton(
                         "arrow.uturn.backward",
-                        label: "Discard changes to \(model.directoryAndFile.file)…",
+                        label: String(localized: "Discard changes to \(String(describing: model.directoryAndFile.file))…"),
                         danger: true,
                         action: onDiscard
                     )
@@ -197,10 +197,10 @@ public struct FileRow: View {
     private var countsDescription: String {
         var parts: [String] = []
         if let additions = model.additions, additions > 0 {
-            parts.append("\(additions) added")
+            parts.append(String(localized: "\(String(describing: additions)) added"))
         }
         if let deletions = model.deletions, deletions > 0 {
-            parts.append("\(deletions) removed")
+            parts.append(String(localized: "\(String(describing: deletions)) removed"))
         }
         return parts.isEmpty ? "" : ", " + parts.joined(separator: ", ")
     }

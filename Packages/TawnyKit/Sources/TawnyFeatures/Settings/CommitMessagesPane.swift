@@ -24,7 +24,7 @@ struct CommitMessagesPane: View {
         let provider = service?.kind ?? settings.effectiveCommitMessageProvider(onDeviceUnavailability: onDeviceUnavailability)
         Form {
             Section {
-                Picker("Suggest messages with", selection: Binding(
+                Picker(String(localized: "Suggest messages with"), selection: Binding(
                     get: { provider },
                     set: { settings.commitMessageProvider = $0 }
                 )) {
@@ -38,11 +38,11 @@ struct CommitMessagesPane: View {
                     onDeviceStatus
                 }
             } header: {
-                Text("Suggestions")
+                Text(String(localized: "Suggestions"))
             } footer: {
                 Text(
-                    "Suggest Message (⌥⌘M) in the commit field writes a message for the selected files. "
-                        + "It runs only when pressed and never commits by itself."
+                    String(localized: "Suggest Message (⌥⌘M) in the commit field writes a message for the selected files. ")
+                        + String(localized: "It runs only when pressed and never commits by itself.")
                 )
                 .foregroundStyle(TawnyColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -57,7 +57,7 @@ struct CommitMessagesPane: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("whats-sent")
             } header: {
-                Text("What’s sent")
+                Text(String(localized: "What’s sent"))
             }
         }
         .formStyle(.grouped)
@@ -74,12 +74,12 @@ struct CommitMessagesPane: View {
 
     private var claudeSection: some View {
         Section {
-            LabeledContent("API key") {
+            LabeledContent(String(localized: "API key")) {
                 HStack(spacing: TawnySpace.s6) {
                     SecureField(
-                        "API key",
+                        String(localized: "API key"),
                         text: $keyText,
-                        prompt: Text(service?.hasKey == true ? "Saved in your Keychain" : "sk-ant-…")
+                        prompt: Text(service?.hasKey == true ? String(localized: "Saved in your Keychain") : "sk-ant-…")
                     )
                     .labelsHidden()
                     .textFieldStyle(.roundedBorder)
@@ -87,16 +87,16 @@ struct CommitMessagesPane: View {
                     .frame(minWidth: 180)
                     .onSubmit(saveKey)
                     .accessibilityIdentifier("claude-key-field")
-                    Button("Save", action: saveKey)
+                    Button(String(localized: "Save"), action: saveKey)
                         .disabled(keyText.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
             HStack(spacing: TawnySpace.s8) {
-                Button("Test Key", action: testKey)
+                Button(String(localized: "Test Key"), action: testKey)
                     .disabled(isTesting || (service?.hasKey != true && keyText.isEmpty))
                     .accessibilityIdentifier("test-claude-key")
                 if service?.hasKey == true {
-                    Button("Remove Key") {
+                    Button(String(localized: "Remove Key")) {
                         service?.removeKey()
                         keyText = ""
                         keyStatus = nil
@@ -106,7 +106,7 @@ struct CommitMessagesPane: View {
                     ProgressView().controlSize(.small)
                 }
                 Spacer()
-                Link("Get a Key", destination: Self.keysURL)
+                Link(String(localized: "Get a Key"), destination: Self.keysURL)
             }
             if let keyStatus {
                 let (text, isProblem) = Self.keyStatusText(keyStatus)
@@ -118,11 +118,11 @@ struct CommitMessagesPane: View {
         } header: {
             Text("Claude")
         } footer: {
-            Text("""
+            Text(String(localized: "settings.CommitMessagesPane.help", defaultValue: """
             Uses \(ClaudeCommitMessageProvider.model) with your own key, billed to your Anthropic account. \
             The key is kept in your Keychain. Until Tawny is signed with a Developer ID, macOS may ask once \
             after each update whether Tawny may read it.
-            """)
+            """))
             .foregroundStyle(TawnyColor.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
         }
@@ -136,7 +136,7 @@ struct CommitMessagesPane: View {
             keyText = ""
             keyStatus = .saved
         } catch {
-            keyStatus = .problem("The key couldn’t be saved in your Keychain. \(error.localizedDescription)")
+            keyStatus = .problem(String(localized: "The key couldn’t be saved in your Keychain. \(String(describing: error.localizedDescription))"))
         }
     }
 
@@ -157,38 +157,38 @@ struct CommitMessagesPane: View {
 
     static func keyStatusText(_ status: KeyStatus) -> (String, Bool) {
         switch status {
-        case .saved: ("Saved in your Keychain.", false)
-        case .connected: ("Claude accepted the key.", false)
+        case .saved: (String(localized: "Saved in your Keychain."), false)
+        case .connected: (String(localized: "Claude accepted the key."), false)
         case let .problem(text): (text, true)
         }
     }
 
     static func onDeviceStatus(_ unavailability: OnDeviceUnavailability?) -> (String, Bool) {
         switch unavailability {
-        case nil: ("Apple Intelligence is ready on this Mac.", false)
+        case nil: (String(localized: "Apple Intelligence is ready on this Mac."), false)
         case .appleIntelligenceOff: (
-                "Apple Intelligence is off. Turn it on in System Settings → Apple Intelligence & Siri.",
+                String(localized: "Apple Intelligence is off. Turn it on in System Settings → Apple Intelligence & Siri."),
                 true
             )
-        case .modelNotReady: ("The on-device model isn’t ready yet. macOS may still be downloading it.", true)
-        case .notSupported: ("This needs macOS 26 on a Mac with Apple Intelligence. Choose Claude instead.", true)
+        case .modelNotReady: (String(localized: "The on-device model isn’t ready yet. macOS may still be downloading it."), true)
+        case .notSupported: (String(localized: "This needs macOS 26 on a Mac with Apple Intelligence. Choose Claude instead."), true)
         }
     }
 
     static func whatsSent(_ provider: CommitMessageProviderKind) -> String {
         switch provider {
         case .onDevice:
-            "Suggestions are written by Apple’s model on this Mac. Nothing leaves it."
+            String(localized: "Suggestions are written by Apple’s model on this Mac. Nothing leaves it.")
         case .claude:
-            """
+            String(localized: "settings.CommitMessagesPane.privacy", defaultValue: """
             When you press Suggest Message, Tawny sends Anthropic the diff of the files selected for the commit, \
             their paths and line counts, the branch name and the last 10 commit subjects. Nothing is sent before that. \
             Files that look like secrets (.env files, keys, certificates, encrypted files, or anything marked \
             tawny-private in .gitattributes) are never sent, not even their names. Binary and generated files, \
             such as lockfiles, go as line counts only.
-            """
+            """)
         case .off:
-            "Suggest Message is hidden, and nothing is sent anywhere."
+            String(localized: "Suggest Message is hidden, and nothing is sent anywhere.")
         }
     }
 }

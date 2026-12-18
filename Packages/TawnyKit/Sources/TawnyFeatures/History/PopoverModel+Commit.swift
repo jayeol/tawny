@@ -223,7 +223,7 @@ public extension PopoverModel {
 
     func copyCommitHash(_ hash: String, shortHash: String) {
         launcher.copy(hash)
-        showFooter("Copied \(shortHash).", isSuccess: true)
+        showFooter(String(localized: "Copied \(String(describing: shortHash))."), isSuccess: true)
     }
 
     func openCommitOnWeb() {
@@ -235,10 +235,10 @@ public extension PopoverModel {
     func revertAvailability(_ detail: CommitDetail) -> RevertAvailability {
         guard !detail.isMerge, let open = openCommit, let item = item(open.repositoryID) else { return .hidden }
         if isIncomingCommit(open.repositoryID, hash: open.hash) {
-            return .unavailable(reason: "Pull this commit before reverting it.")
+            return .unavailable(reason: String(localized: "Pull this commit before reverting it."))
         }
         if let operation = item.snapshot.status?.operationInProgress, operation != .bisect {
-            return .unavailable(reason: "A \(operation.displayName) is in progress. Finish or abort it first.")
+            return .unavailable(reason: String(localized: "A \(String(describing: operation.displayName)) is in progress. Finish or abort it first."))
         }
         if !canStart(item) {
             return .unavailable(reason: CommitBlocker.busy.hint)
@@ -259,13 +259,13 @@ public extension PopoverModel {
             defer { pending[id] = nil }
             do throws(GitError) {
                 try await store.revert(id, hash: detail.hash)
-                showFooter("Reverted “\(detail.subject)”. Nothing was pushed.", isSuccess: true)
+                showFooter(String(localized: "Reverted “\(String(describing: detail.subject))”. Nothing was pushed."), isSuccess: true)
             } catch {
                 guard error.kind != .cancelled else { return }
                 if case .mergeConflict = error.kind {
                     closeCommit()
                     setTab(.changes, for: id)
-                    showFooter("The revert stopped with conflicts. Resolve them, then commit.", isSuccess: false)
+                    showFooter(String(localized: "The revert stopped with conflicts. Resolve them, then commit."), isSuccess: false)
                 } else if isCommitOpen(id, detail.hash) {
                     openCommit?.revertError = error
                 }
@@ -280,14 +280,14 @@ enum CommitPresentation {
         let date = { (date: Date) in date.formatted(date: .abbreviated, time: .shortened) }
         return CommitDetailModel(
             shortHash: detail.shortHash,
-            subject: detail.subject.isEmpty ? "(no message)" : detail.subject,
+            subject: detail.subject.isEmpty ? String(localized: "(no message)") : detail.subject,
             body: detail.body,
             author: detail.author.name,
             authorEmail: detail.author.email,
             date: date(detail.author.date),
             committer: detail.committedBySomeoneElse
-                ? "Committed by \(detail.committer.name) on \(date(detail.committer.date))" : nil,
-            mergeNote: detail.mergeDescription.map { "\($0). Files are shown against \(String(detail.parents[0].prefix(7)))." },
+                ? String(localized: "Committed by \(String(describing: detail.committer.name)) on \(String(describing: date(detail.committer.date)))") : nil,
+            mergeNote: detail.mergeDescription.map { String(localized: "\(String(describing: $0)). Files are shown against \(String(describing: String(detail.parents[0].prefix(7)))).") },
             isPushed: isPushed,
             files: detail.files.map(fileRow),
             moreFiles: detail.fileCount - detail.files.count
@@ -300,7 +300,7 @@ enum CommitPresentation {
             status: FileStatus(rawValue: file.kind.rawValue) ?? .modified,
             additions: file.additions,
             deletions: file.deletions,
-            note: file.oldPath.map { "from \($0)" }
+            note: file.oldPath.map { String(localized: "from \(String(describing: $0))") }
         )
     }
 

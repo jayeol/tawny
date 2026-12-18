@@ -62,10 +62,10 @@ public enum PullRequestPresentation {
         let kind = status.target.repository.kind
         switch status.state {
         case let .loaded(.pullRequest(request)):
-            return .open(title: "Open \(kind.requestTitle)", url: request.url)
+            return .open(title: String(localized: "Open \(String(describing: kind.requestTitle))"), url: request.url)
         case .loaded(.none(isDefaultBranch: false)) where status.target.isPushed:
             return .create(
-                title: "Create \(kind.requestTitle)…",
+                title: String(localized: "Create \(String(describing: kind.requestTitle))…"),
                 url: status.target.repository.newRequestURL(branch: status.target.branch)
             )
         default:
@@ -85,51 +85,51 @@ public enum PullRequestPresentation {
         let host = host ?? kind.defaultHost
         let site = kind.siteName(host: host)
         let login = host == kind.defaultHost ? "\(kind.cliName) auth login" : "\(kind.cliName) auth login --hostname \(host)"
-        let signIn = "Sign in with `\(login)`, or add a token in Settings → Accounts"
+        let signIn = String(localized: "Sign in with `\(String(describing: login))`, or add a token in Settings → Accounts")
         switch error {
         case .noToken:
             return (
-                "No \(site) token",
-                "Tawny reads \(kind.requestNoun)s with \(kind.cliName)’s sign-in or a personal access token. \(signIn)."
+                String(localized: "No \(String(describing: site)) token"),
+                String(localized: "Tawny reads \(String(describing: kind.requestNoun))s with \(String(describing: kind.cliName))’s sign-in or a personal access token. \(String(describing: signIn)).")
             )
         case .tokenRejected:
-            return ("\(site) rejected the token", "It may have expired or been revoked. \(signIn).")
+            return (String(localized: "\(String(describing: site)) rejected the token"), String(localized: "It may have expired or been revoked. \(String(describing: signIn))."))
         case .ssoRequired:
             return (
-                "\(site) needs single sign-on",
-                "The organisation uses SAML single sign-on and the token isn’t authorised for it. "
-                    + "Authorise the token for the organisation on \(site), then test the connection again."
+                String(localized: "\(String(describing: site)) needs single sign-on"),
+                String(localized: "The organisation uses SAML single sign-on and the token isn’t authorised for it. ")
+                    + String(localized: "Authorise the token for the organisation on \(String(describing: site)), then test the connection again.")
             )
         case let .rateLimited(resetsAt):
             let when = resetsAt.map { "after " + $0.formatted(
                 date: Calendar.current.isDate($0, inSameDayAs: now) ? .omitted : .abbreviated,
                 time: .shortened
             ) }
-                ?? "in a few minutes"
-            return ("\(site)’s rate limit was reached", "Too many requests for this token. Tawny asks again \(when).")
+                ?? String(localized: "in a few minutes")
+            return (String(localized: "\(String(describing: site))’s rate limit was reached"), String(localized: "Too many requests for this token. Tawny asks again \(String(describing: when))."))
         case .unreachable:
-            return ("Couldn’t reach \(site)", "Check your connection or VPN. Tawny asks again the next time the popover opens.")
+            return (String(localized: "Couldn’t reach \(String(describing: site))"), String(localized: "Check your connection or VPN. Tawny asks again the next time the popover opens."))
         case .repositoryNotFound:
-            let name = repository.map { "`\($0)`" } ?? "the repository"
+            let name = repository.map { "`\($0)`" } ?? String(localized: "the repository")
             return (
-                "\(site) didn’t find \(name)",
-                "The token may not have access to it. "
-                    + "Check the token’s repository access, or sign in with an account that has it."
+                String(localized: "\(String(describing: site)) didn’t find \(String(describing: name))"),
+                String(localized: "The token may not have access to it. ")
+                    + String(localized: "Check the token’s repository access, or sign in with an account that has it.")
             )
         case let .unexpected(status):
-            let code = status == 200 ? "an unreadable answer" : "an error (\(status))"
-            return ("\(site) answered with \(code)", "Tawny asks again the next time the popover opens.")
+            let code = status == 200 ? String(localized: "an unreadable answer") : String(localized: "an error (\(String(describing: status)))")
+            return (String(localized: "\(String(describing: site)) answered with \(String(describing: code))"), String(localized: "Tawny asks again the next time the popover opens."))
         case .cancelled:
-            return ("Cancelled", "")
+            return (String(localized: "Cancelled"), "")
         }
     }
 
     /// Settings → Accounts: where the token comes from.
     public static func sourceDescription(_ source: TokenSource?, kind: ForgeKind) -> String {
         switch source {
-        case let .cli(name)?: "Using \(name)’s sign-in"
-        case .personalAccessToken?: "Using the personal access token in your Keychain"
-        case nil: "No token yet"
+        case let .cli(name)?: String(localized: "Using \(String(describing: name))’s sign-in")
+        case .personalAccessToken?: String(localized: "Using the personal access token in your Keychain")
+        case nil: String(localized: "No token yet")
         }
     }
 }

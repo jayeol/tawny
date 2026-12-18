@@ -53,7 +53,7 @@ public struct DiffView: View {
     public var body: some View {
         VStack(spacing: 0) {
             if layout == .sideBySide, width > 0, !showsSideBySide {
-                Label("Side by side needs a wider window. Showing the diff inline.", systemImage: "rectangle.split.2x1")
+                Label(String(localized: "Side by side needs a wider window. Showing the diff inline."), systemImage: "rectangle.split.2x1")
                     .font(TawnyType.meta.font)
                     .foregroundStyle(TawnyColor.textSecondary)
                     .padding(.horizontal, TawnySpace.s12)
@@ -121,10 +121,10 @@ public struct DiffView: View {
         .background {
             // The panel doesn't make Tawny the active app, so there's no Edit menu to carry these.
             Group {
-                Button("Copy") { selection.map { DiffSelection.copy($0.text(in: selectableRows)) } }
+                Button(String(localized: "Copy")) { selection.map { DiffSelection.copy($0.text(in: selectableRows)) } }
                     .keyboardShortcut("c", modifiers: .command)
                     .disabled(selection == nil)
-                Button("Select All") {
+                Button(String(localized: "Select All")) {
                     selection = DiffSelection.all(selectableRows)
                     isFocused = true
                 }
@@ -134,7 +134,7 @@ public struct DiffView: View {
             .accessibilityHidden(true)
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Lines")
+        .accessibilityLabel(String(localized: "Lines"))
     }
 
     /// A click: selects the line, or extends the selection to it with ⇧.
@@ -236,7 +236,7 @@ public struct DiffLines: View {
         }
         .frame(width: max(minWidth, gutterWidth + codeWidth), alignment: .leading)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Changed lines")
+        .accessibilityLabel(String(localized: "Changed lines"))
     }
 
     private func line(_ row: DiffRow) -> some View {
@@ -275,7 +275,7 @@ public struct DiffLines: View {
         }
         .contextMenu {
             if let onCopy {
-                Button("Copy") { onCopy(row.id) }
+                Button(String(localized: "Copy")) { onCopy(row.id) }
             }
         }
         .accessibilityElement(children: .ignore)
@@ -310,13 +310,13 @@ public struct DiffLines: View {
     }
 
     private func noNewline(_ row: DiffRow) -> some View {
-        Text("No newline at end of file")
+        Text(String(localized: "No newline at end of file"))
             .font(TawnyType.meta.font)
             .italic()
             .foregroundStyle(TawnyColor.diffGutterText)
             .padding(.leading, gutterWidth)
             .frame(height: Self.rowHeight)
-            .accessibilityLabel(row.text.isEmpty ? "No newline at end of file" : row.text)
+            .accessibilityLabel(row.text.isEmpty ? String(localized: "No newline at end of file") : row.text)
     }
 
     private func marker(_ kind: DiffRow.Kind) -> String {

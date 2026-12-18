@@ -66,40 +66,44 @@ public struct RepoRowModel: Sendable, Equatable {
     /// The row's spoken summary, e.g. "track-api, branch main, 4 changed files, 2 commits to push".
     public var accessibilityLabel: String {
         // The branch is unknown until the first status, and for a missing folder.
-        var parts = branch.isEmpty ? [name] : [name, "branch \(branch)"]
+        var parts = branch.isEmpty ? [name] : [name, String(localized: "branch \(String(describing: branch))")]
         switch problem {
         case let .error(title):
-            parts.append("error: \(title)")
+            parts.append(String(localized: "error: \(String(describing: title))"))
         case .unavailable:
-            parts.append("folder not found")
+            parts.append(String(localized: "folder not found"))
         case nil:
-            parts.append(changes > 0 ? plural(changes, "changed file") : "no local changes")
+            parts.append(changes > 0 ? plural(changes, String(localized: "changed file")) : String(localized: "no local changes"))
             if ahead > 0 {
-                parts.append(plural(ahead, "commit") + " to push")
+                parts.append(plural(ahead, "commit") + String(localized: " to push"))
             }
             if behind > 0 {
-                parts.append(plural(behind, "commit") + " to pull")
+                parts.append(plural(behind, "commit") + String(localized: " to pull"))
             }
             // Unknown while the remote can't be reached: the note below says so instead.
             if isSynced, unreachableRemote == nil {
-                parts.append(hasUpstream ? "in sync with origin" : "no upstream branch")
+                parts.append(hasUpstream ? String(localized: "in sync with origin") : String(localized: "no upstream branch"))
             }
         }
         if let unreachableRemote {
-            parts.append("\(unreachableRemote) not reachable")
+            parts.append(String(localized: "\(String(describing: unreachableRemote)) not reachable"))
         }
         if let note = pullRequest?.rowNote {
             parts.append(note)
         }
         if isPinned {
-            parts.append("pinned")
+            parts.append(String(localized: "pinned"))
         }
         return parts.joined(separator: ", ")
     }
 }
 
 func plural(_ count: Int, _ singular: String) -> String {
-    "\(count) \(singular)\(count == 1 ? "" : "s")"
+    if Bundle.main.preferredLocalizations.first?.hasPrefix("zh") == true {
+        let label = NSLocalizedString(singular, comment: "Counted item")
+        return "\(count) 个\(label)"
+    }
+    return "\(count) \(singular)\(count == 1 ? "" : "s")"
 }
 
 /// A repository summarised on two lines: status, name, branch, ahead/behind and local changes.
@@ -169,12 +173,12 @@ public struct RepoRow: View {
                         .foregroundStyle(nameIsQuiet ? TawnyColor.textSecondary : TawnyColor.textPrimary)
                         .lineLimit(1)
                     if model.isPinned {
-                        // A shape, not only a colour, marks the pin; the spoken label says "pinned".
+                        // A shape, not only a colour, marks the pin; the spoken label says String(localized: "pinned").
                         Image(systemName: "pin.fill")
                             .font(.system(size: 9, weight: .semibold))
                             .foregroundStyle(TawnyColor.textSecondary)
                             .fixedSize()
-                            .help("Pinned")
+                            .help(String(localized: "Pinned"))
                             .accessibilityHidden(true)
                     }
                     if !isExpanded, let pullRequest = model.pullRequest, pullRequest.checksFailing {
@@ -224,7 +228,7 @@ public struct RepoRow: View {
         )
         .accessibilityValue(hasBranchButton ? "" : busyLabel ?? "")
         .accessibilityAddTraits(hasBranchButton ? [] : .isButton)
-        .accessibilityHint(isExpanded ? "Collapses the repository" : "Expands the repository")
+        .accessibilityHint(isExpanded ? String(localized: "Collapses the repository") : String(localized: "Expands the repository"))
         .accessibilityAction(.default, onToggle)
         .modifier(ProblemAction(problem: model.problem, isBusy: busyLabel != nil, onRetry: onRetry, onLocate: onLocate))
         // After the accessibility element is made, so the element VoiceOver reads is the one
@@ -304,11 +308,11 @@ public struct RepoRow: View {
                         onTap: onBranch
                     )
                     if let remote = model.unreachableRemote {
-                        Label("\(remote) not reachable", systemImage: "wifi.slash")
+                        Label(String(localized: "\(String(describing: remote)) not reachable"), systemImage: "wifi.slash")
                             .labelStyle(.titleAndIcon)
                             .fixedSize()
                             .foregroundStyle(TawnyColor.textSecondary)
-                            .help("The last fetch couldn’t reach \(remote). Check your connection or VPN.")
+                            .help(String(localized: "The last fetch couldn’t reach \(String(describing: remote)). Check your connection or VPN."))
                     }
                 }
             } else {
@@ -316,7 +320,7 @@ public struct RepoRow: View {
                 case let .error(title):
                     Text(title).foregroundStyle(TawnyColor.danger)
                 case .unavailable:
-                    Text("Folder not found").foregroundStyle(TawnyColor.textSecondary)
+                    Text(String(localized: "Folder not found")).foregroundStyle(TawnyColor.textSecondary)
                 case nil where model.branch.isEmpty:
                     // Not read yet ("Checking…"): keep the line's height, without a bare branch icon.
                     Text(" ")
@@ -327,10 +331,10 @@ public struct RepoRow: View {
                             .truncationMode(.tail)
                         if let remote = model.unreachableRemote {
                             // A symbol and words, not only a colour: the remote couldn't be reached.
-                            Label("\(remote) not reachable", systemImage: "wifi.slash")
+                            Label(String(localized: "\(String(describing: remote)) not reachable"), systemImage: "wifi.slash")
                                 .labelStyle(.titleAndIcon)
                                 .fixedSize()
-                                .help("The last fetch couldn’t reach \(remote). Check your connection or VPN.")
+                                .help(String(localized: "The last fetch couldn’t reach \(String(describing: remote)). Check your connection or VPN."))
                         }
                     }
                     .foregroundStyle(TawnyColor.textSecondary)
@@ -347,9 +351,9 @@ public struct RepoRow: View {
                 .font(TawnyType.meta.font)
                 .foregroundStyle(TawnyColor.textSecondary)
         } else if case .error = model.problem {
-            TawnyButton("Retry", size: .small, action: onRetry)
+            TawnyButton(String(localized: "Retry"), size: .small, action: onRetry)
         } else if model.problem == .unavailable {
-            TawnyButton("Locate…", size: .small, action: onLocate)
+            TawnyButton(String(localized: "Locate…"), size: .small, action: onLocate)
         } else if !model.branch.isEmpty {
             HStack(spacing: TawnySpace.s4) {
                 if model.ahead > 0 {
@@ -361,10 +365,10 @@ public struct RepoRow: View {
                 if model.changes > 0 {
                     StatusPill(plural(model.changes, "file"), tone: .warning)
                 } else if model.isSynced, !model.hasUpstream {
-                    StatusPill("No upstream", tone: .neutral)
-                        .help("This branch doesn’t track a remote branch.")
+                    StatusPill(String(localized: "No upstream"), tone: .neutral)
+                        .help(String(localized: "This branch doesn’t track a remote branch."))
                 } else if model.isSynced, model.unreachableRemote == nil {
-                    StatusPill("Synced", systemImage: "checkmark", tone: .success)
+                    StatusPill(String(localized: "Synced"), systemImage: "checkmark", tone: .success)
                 }
             }
         }
@@ -379,8 +383,8 @@ public struct RepoRow: View {
 
         func body(content: Content) -> some View {
             switch (problem, isBusy) {
-            case (.error?, false): content.accessibilityAction(named: "Retry", onRetry)
-            case (.unavailable?, false): content.accessibilityAction(named: "Locate…", onLocate)
+            case (.error?, false): content.accessibilityAction(named: String(localized: "Retry"), onRetry)
+            case (.unavailable?, false): content.accessibilityAction(named: String(localized: "Locate…"), onLocate)
             default: content
             }
         }

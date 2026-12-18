@@ -15,7 +15,7 @@ public struct GroupHeaderModel: Sendable, Equatable {
     }
 
     public var countText: String {
-        count == 1 ? "1 repository" : "\(count) repositories"
+        count == 1 ? String(localized: "1 repository") : String(localized: "\(String(describing: count)) repositories")
     }
 
     public func accessibilityLabel(isCollapsed: Bool) -> String {
@@ -84,12 +84,12 @@ public struct GroupHeader: View {
             }
         }
         .trackingHover($isHovered)
-        .help(isCollapsed ? "Show \(model.name)" : "Hide \(model.name)")
+        .help(isCollapsed ? String(localized: "Show \(String(describing: model.name))") : String(localized: "Hide \(String(describing: model.name))"))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(model.accessibilityLabel(isCollapsed: isCollapsed))
         .accessibilityAddTraits([.isHeader, .isButton])
         .accessibilityValue(isCollapsed ? "collapsed" : "expanded")
-        .accessibilityHint(isCollapsed ? "Shows the group's repositories" : "Hides the group's repositories")
+        .accessibilityHint(isCollapsed ? String(localized: "Shows the group's repositories") : String(localized: "Hides the group's repositories"))
         .accessibilityAction(.default, onToggle)
         // After the accessibility element is made, so the element VoiceOver reads is the one
         // that takes focus (and reports it): otherwise focus moves to a view it can't see.

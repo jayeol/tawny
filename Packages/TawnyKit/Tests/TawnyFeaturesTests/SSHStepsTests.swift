@@ -32,6 +32,9 @@ final class SSHStepsTests: XCTestCase {
                 .title,
             "Key accepted, signed in as zachary.goh"
         )
+        let mixed = SSHSteps.repositories(sshWorks: true, https: 2, total: 5, includesHTTP: true)
+        XCTAssertEqual(mixed.title, "2 of 5 repositories are not using SSH")
+        XCTAssertEqual(mixed.state, .attention)
         XCTAssertEqual(SSHSteps.repositories(sshWorks: true, https: 4, total: 12).title, "4 of 12 repositories still use HTTPS")
         XCTAssertEqual(SSHSteps.repositories(sshWorks: true, https: 0, total: 12).title, "All 12 repositories here use SSH")
         XCTAssertEqual(SSHSteps.repositories(sshWorks: true, https: 0, total: 1).title, "The repository here uses SSH")

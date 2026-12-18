@@ -118,7 +118,7 @@ public extension RepositoryStore {
 
     private static func groupName(_ name: String) -> String {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? "New Group" : trimmed
+        return trimmed.isEmpty ? String(localized: "New Group") : trimmed
     }
 }
 

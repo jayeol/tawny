@@ -69,10 +69,10 @@ struct CommitPanelView: View {
         separator
         switch open.state {
         case .loading:
-            DelayedSpinner(label: "Loading the commit")
+            DelayedSpinner(label: String(localized: "Loading the commit"))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case let .failed(message):
-            DiffNotice(systemImage: "exclamationmark.triangle", title: "Couldn’t show the commit", detail: message)
+            DiffNotice(systemImage: "exclamationmark.triangle", title: String(localized: "Couldn’t show the commit"), detail: message)
         case let .loaded(detail):
             CommitDetailView(
                 CommitPresentation.model(detail, isPushed: isPushed),
@@ -88,7 +88,7 @@ struct CommitPanelView: View {
                     }
                     HStack {
                         Spacer()
-                        Button("Show in Graph") {
+                        Button(String(localized: "Show in Graph")) {
                             model.openGraph(open.repositoryID, selecting: open.hash)
                         }
                         .buttonStyle(.plain)
@@ -116,7 +116,7 @@ struct CommitPanelView: View {
             openTargets: [],
             onOpen: { _ in },
             onClose: { model.closeCommit() },
-            back: (label: "Back to Commit \(shortHash)", action: { model.closeCommitFile() }),
+            back: (label: String(localized: "Back to Commit \(String(describing: shortHash))"), action: { model.closeCommitFile() }),
             layout: settings?.diffLayout,
             onToggleLayout: { settings?.toggleDiffLayout() }
         )
@@ -124,9 +124,9 @@ struct CommitPanelView: View {
         Group {
             switch file.state {
             case .loading:
-                DelayedSpinner(label: "Loading the diff")
+                DelayedSpinner(label: String(localized: "Loading the diff"))
             case let .failed(message):
-                DiffNotice(systemImage: "exclamationmark.triangle", title: "Couldn’t show the diff", detail: message)
+                DiffNotice(systemImage: "exclamationmark.triangle", title: String(localized: "Couldn’t show the diff"), detail: message)
             case let .loaded(diff):
                 if let notice = DiffPresentation.notice(diff, CommitPresentation.change(file.file)) {
                     DiffNotice(systemImage: notice.systemImage, title: notice.title, detail: notice.detail)

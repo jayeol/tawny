@@ -28,7 +28,7 @@ public struct StashRowModel: Identifiable, Equatable, Sendable {
         self.message = message
         self.branch = branch
         self.age = age
-        let branchPart = branch.map { "On \($0) · " } ?? ""
+        let branchPart = branch.map { String(localized: "On \(String(describing: $0)) · ") } ?? ""
         self.tooltip = tooltip.isEmpty ? "\(message)\n\(ref) · \(branchPart)\(age)" : tooltip
         let spokenBranch = branch.map { ", on \($0)" } ?? ""
         self.accessibilityLabel = accessibilityLabel.isEmpty ? "\(message)\(spokenBranch), \(age)" : accessibilityLabel
@@ -71,7 +71,7 @@ public struct StashDisclosureHeader: View {
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(TawnyColor.textSecondary)
                     .accessibilityHidden(true)
-                Text("Stashes (\(count))")
+                Text(String(localized: "Stashes (\(String(describing: count)))"))
                     .font(TawnyType.meta.font.weight(.medium))
                     .monospacedDigit()
                     .foregroundStyle(TawnyColor.textPrimary)
@@ -97,9 +97,9 @@ public struct StashDisclosureHeader: View {
             }
         }
         .trackingHover($isHovered)
-        .help(isExpanded ? "Hide stashes" : "Show stashes")
+        .help(isExpanded ? String(localized: "Hide stashes") : String(localized: "Show stashes"))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(count == 1 ? "1 stash" : "\(count) stashes")
+        .accessibilityLabel(count == 1 ? String(localized: "1 stash") : String(localized: "\(String(describing: count)) stashes"))
         .accessibilityAddTraits(.isButton)
         .accessibilityValue(isExpanded ? "expanded" : "collapsed")
         .accessibilityAction(.default, onToggle)
@@ -178,17 +178,17 @@ public struct StashRow: View {
 
             if showsActions {
                 HStack(spacing: TawnySpace.s4) {
-                    TawnyButton("Pop", size: .small, action: onPop)
+                    TawnyButton(String(localized: "Pop"), size: .small, action: onPop)
                         .disabled(isDisabled)
-                        .help("Apply this stash and remove it from the list")
+                        .help(String(localized: "Apply this stash and remove it from the list"))
                         .accessibilityIdentifier("stash-pop-\(model.ref)")
-                    TawnyButton("Apply", kind: .plain, size: .small, action: onApply)
+                    TawnyButton(String(localized: "Apply"), kind: .plain, size: .small, action: onApply)
                         .disabled(isDisabled)
-                        .help("Apply this stash and keep it in the list")
+                        .help(String(localized: "Apply this stash and keep it in the list"))
                         .accessibilityIdentifier("stash-apply-\(model.ref)")
-                    TawnyButton("Drop…", kind: .danger, size: .small, action: onDrop)
+                    TawnyButton(String(localized: "Drop…"), kind: .danger, size: .small, action: onDrop)
                         .disabled(isDisabled)
-                        .help("Permanently remove this stash")
+                        .help(String(localized: "Permanently remove this stash"))
                         .accessibilityIdentifier("stash-drop-\(model.ref)")
                 }
                 .fixedSize()
@@ -217,21 +217,21 @@ public struct StashRow: View {
         .trackingHover($isHovered)
         .help(model.tooltip)
         .contextMenu {
-            Button(isSelected ? "Hide Diff" : "Show Diff", systemImage: "text.alignleft", action: onSelect)
+            Button(isSelected ? String(localized: "Hide Diff") : String(localized: "Show Diff"), systemImage: "text.alignleft", action: onSelect)
             Divider()
-            Button("Pop", systemImage: "arrow.uturn.up", action: onPop).disabled(isDisabled)
-            Button("Apply", systemImage: "doc.on.clipboard", action: onApply).disabled(isDisabled)
+            Button(String(localized: "Pop"), systemImage: "arrow.uturn.up", action: onPop).disabled(isDisabled)
+            Button(String(localized: "Apply"), systemImage: "doc.on.clipboard", action: onApply).disabled(isDisabled)
             Divider()
-            Button("Drop…", systemImage: "trash", role: .destructive, action: onDrop).disabled(isDisabled)
+            Button(String(localized: "Drop…"), systemImage: "trash", role: .destructive, action: onDrop).disabled(isDisabled)
         }
         .accessibilityElement(children: showsActions ? .contain : .ignore)
         .accessibilityLabel(model.accessibilityLabel)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction(.default, onSelect)
-        .accessibilityAction(named: isSelected ? "Hide Diff" : "Show Diff", onSelect)
-        .accessibilityAction(named: "Pop", onPop)
-        .accessibilityAction(named: "Apply", onApply)
-        .accessibilityAction(named: "Drop…", onDrop)
+        .accessibilityAction(named: isSelected ? String(localized: "Hide Diff") : String(localized: "Show Diff"), onSelect)
+        .accessibilityAction(named: String(localized: "Pop"), onPop)
+        .accessibilityAction(named: String(localized: "Apply"), onApply)
+        .accessibilityAction(named: String(localized: "Drop…"), onDrop)
         .focusable()
         .focused($isFocused)
         .focusEffectDisabled()

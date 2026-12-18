@@ -108,8 +108,8 @@ public struct GraphWindowView: View {
                     .foregroundStyle(TawnyColor.textSecondary)
             }
             .buttonStyle(.plain)
-            .help(model.isSidebarVisible ? "Hide Refs Sidebar" : "Show Refs Sidebar")
-            .accessibilityLabel(model.isSidebarVisible ? "Hide Refs Sidebar" : "Show Refs Sidebar")
+            .help(model.isSidebarVisible ? String(localized: "Hide Refs Sidebar") : String(localized: "Show Refs Sidebar"))
+            .accessibilityLabel(model.isSidebarVisible ? String(localized: "Hide Refs Sidebar") : String(localized: "Show Refs Sidebar"))
             .accessibilityIdentifier("graph-toggle-sidebar")
 
             Text(model.repositoryName)
@@ -130,7 +130,7 @@ public struct GraphWindowView: View {
 
             if !model.searchMatches.isEmpty, let index = model.currentMatchIndex {
                 HStack(spacing: TawnySpace.s4) {
-                    Text("\(index + 1) of \(model.searchMatches.count)")
+                    Text(String(localized: "\(String(describing: index + 1)) of \(String(describing: model.searchMatches.count))"))
                         .font(TawnyType.meta.font)
                         .foregroundStyle(TawnyColor.textSecondary)
                         .monospacedDigit()
@@ -142,8 +142,8 @@ public struct GraphWindowView: View {
                             .font(.system(size: 11, weight: .medium))
                     }
                     .buttonStyle(.plain)
-                    .help("Previous Match (⇧⌘G)")
-                    .accessibilityLabel("Previous Match")
+                    .help(String(localized: "Previous Match (⇧⌘G)"))
+                    .accessibilityLabel(String(localized: "Previous Match"))
                     .accessibilityIdentifier("graph-search-prev")
 
                     Button {
@@ -153,12 +153,12 @@ public struct GraphWindowView: View {
                             .font(.system(size: 11, weight: .medium))
                     }
                     .buttonStyle(.plain)
-                    .help("Next Match (⌘G)")
-                    .accessibilityLabel("Next Match")
+                    .help(String(localized: "Next Match (⌘G)"))
+                    .accessibilityLabel(String(localized: "Next Match"))
                     .accessibilityIdentifier("graph-search-next")
                 }
             } else if !model.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, !model.isSearching {
-                Text("No matches")
+                Text(String(localized: "No matches"))
                     .font(TawnyType.meta.font)
                     .foregroundStyle(TawnyColor.textSecondary)
                     .accessibilityIdentifier("graph-search-empty")
@@ -172,8 +172,8 @@ public struct GraphWindowView: View {
                     .foregroundStyle(TawnyColor.textSecondary)
             }
             .buttonStyle(.plain)
-            .help("Refresh (⌘R)")
-            .accessibilityLabel("Refresh Graph")
+            .help(String(localized: "Refresh (⌘R)"))
+            .accessibilityLabel(String(localized: "Refresh Graph"))
             .accessibilityIdentifier("graph-refresh")
         }
         .padding(.horizontal, TawnySpace.s12)
@@ -187,7 +187,7 @@ public struct GraphWindowView: View {
                 .font(.system(size: 11))
                 .foregroundStyle(TawnyColor.textTertiary)
                 .accessibilityHidden(true)
-            TextField("Search message, author or hash…", text: $model.searchQuery)
+            TextField(String(localized: "Search message, author or hash…"), text: $model.searchQuery)
                 .textFieldStyle(.plain)
                 .font(TawnyType.input.font)
                 .focused($isSearchFocused)
@@ -218,7 +218,7 @@ public struct GraphWindowView: View {
                         .foregroundStyle(TawnyColor.textTertiary)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Clear Search")
+                .accessibilityLabel(String(localized: "Clear Search"))
                 .accessibilityIdentifier("graph-search-clear")
             }
         }

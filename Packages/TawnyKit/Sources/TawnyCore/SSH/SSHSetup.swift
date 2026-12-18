@@ -92,12 +92,12 @@ public struct SSHSetup: Sendable {
         do {
             try files.createDirectory(at: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         } catch {
-            throw .generateFailed("Couldn’t create \(display(directory)).")
+            throw .generateFailed(String(localized: "Couldn’t create \(String(describing: display(directory)))."))
         }
         let arguments = ["-q", "-t", "ed25519", "-f", url.path, "-N", passphrase, "-C", comment]
         let made = await run(Self.keygen, arguments, [:])
         guard made?.status == 0, let key = existingKey(for: account) else {
-            throw .generateFailed(Self.lastLine(made) ?? "ssh-keygen didn’t finish.")
+            throw .generateFailed(Self.lastLine(made) ?? String(localized: "ssh-keygen didn’t finish."))
         }
         if !passphrase.isEmpty {
             try await saveInKeychain(key, passphrase: passphrase)
@@ -117,7 +117,7 @@ public struct SSHSetup: Sendable {
             try Data("#!/bin/sh\nprintf '%s\\n' \"$TAWNY_SSH_PASSPHRASE\"\n".utf8).write(to: script)
             try files.setAttributes([.posixPermissions: 0o700], ofItemAtPath: script.path)
         } catch {
-            throw .keychainFailed("Couldn’t prepare ssh-add.")
+            throw .keychainFailed(String(localized: "Couldn’t prepare ssh-add."))
         }
         let environment = [
             "SSH_ASKPASS": script.path,
@@ -127,7 +127,7 @@ public struct SSHSetup: Sendable {
         ]
         let added = await run(Self.add, ["--apple-use-keychain", key.privateKeyURL.path], environment)
         guard added?.status == 0 else {
-            throw .keychainFailed(Self.lastLine(added) ?? "ssh-add didn’t finish.")
+            throw .keychainFailed(Self.lastLine(added) ?? String(localized: "ssh-add didn’t finish."))
         }
     }
 

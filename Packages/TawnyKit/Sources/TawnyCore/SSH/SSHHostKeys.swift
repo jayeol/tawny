@@ -88,7 +88,7 @@ public extension SSHSetup {
     func trust(_ keys: [SSHHostKey]) throws(SSHSetupError) {
         guard let hostname = keys.first?.hostname else { return }
         guard Self.verdict(keys, hostname: hostname) != .differsFromPublished else {
-            throw .knownHostsUnwritable("The keys don’t match the ones \(hostname) publishes.")
+            throw .knownHostsUnwritable(String(localized: "The keys don’t match the ones \(String(describing: hostname)) publishes."))
         }
         let lines = keys.map(\.knownHostsLine).joined(separator: "\n") + "\n"
         let files = FileManager.default

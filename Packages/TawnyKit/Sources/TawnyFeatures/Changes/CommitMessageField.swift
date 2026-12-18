@@ -14,9 +14,9 @@ struct CommitMessageField: View {
         let message = model.draft(id).message
         HStack(alignment: .firstTextBaseline, spacing: TawnySpace.s6) {
             TextField(
-                "Commit message",
+                String(localized: "Commit message"),
                 text: Binding(get: { model.draft(id).message }, set: { model.setMessage($0, for: id) }),
-                prompt: Text("Commit message…").foregroundStyle(TawnyColor.textTertiary),
+                prompt: Text(String(localized: "Commit message…")).foregroundStyle(TawnyColor.textTertiary),
                 axis: .vertical
             )
             .lineLimit(1 ... 4)
@@ -71,16 +71,16 @@ struct SuggestMessageButton: View {
             HStack(spacing: TawnySpace.s4) {
                 ProgressView()
                     .controlSize(.mini)
-                    .accessibilityLabel("Writing a suggestion")
-                TawnyButton("Cancel", kind: .plain, size: .small) { model.cancelSuggestion(id) }
-                    .help("Stop writing the suggestion (⌥⌘M)")
+                    .accessibilityLabel(String(localized: "Writing a suggestion"))
+                TawnyButton(String(localized: "Cancel"), kind: .plain, size: .small) { model.cancelSuggestion(id) }
+                    .help(String(localized: "Stop writing the suggestion (⌥⌘M)"))
                     .accessibilityIdentifier("cancel-suggestion")
             }
         } else {
             let blocker = model.suggestBlocker(item)
-            TawnyButton(systemImage: "sparkles", label: "Suggest Message") { model.suggestMessage(id) }
+            TawnyButton(systemImage: "sparkles", label: String(localized: "Suggest Message")) { model.suggestMessage(id) }
                 .disabled(blocker != nil)
-                .help(blocker ?? "Suggest a message for the selected files (⌥⌘M)")
+                .help(blocker ?? String(localized: "Suggest a message for the selected files (⌥⌘M)"))
                 .accessibilityIdentifier("suggest-message")
         }
     }
@@ -98,9 +98,9 @@ struct SuggestionStatus: View {
             if let copy = PopoverModel.failureCopy(error) {
                 InlineFeedback(.warning, title: copy.title, message: copy.message, details: copy.details) {
                     if copy.opensSettings {
-                        TawnyButton("Open Settings", size: .small) { model.openCommitMessageSettings() }
+                        TawnyButton(String(localized: "Open Settings"), size: .small) { model.openCommitMessageSettings() }
                     }
-                    TawnyButton("Dismiss", kind: .plain, size: .small) { model.dismissSuggestionFailure(id) }
+                    TawnyButton(String(localized: "Dismiss"), kind: .plain, size: .small) { model.dismissSuggestionFailure(id) }
                 }
                 .accessibilityIdentifier("suggestion-error")
             }

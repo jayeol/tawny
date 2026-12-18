@@ -69,7 +69,7 @@ public extension PopoverModel {
 
     func copyCommitHash(_ commit: Commit) {
         launcher.copy(commit.hash)
-        showFooter("Copied \(commit.shortHash).", isSuccess: true)
+        showFooter(String(localized: "Copied \(String(describing: commit.shortHash))."), isSuccess: true)
     }
 }
 
@@ -111,15 +111,15 @@ enum HistoryPresentation {
     /// The line above the list: how the branch stands against its upstream.
     static func summary(_ branch: BranchStatus?) -> String {
         guard let branch else { return "" }
-        guard let head = branch.head else { return "Detached HEAD: these commits aren’t on a branch." }
-        guard let upstream = branch.upstream else { return "\(head) doesn’t track a remote branch." }
+        guard let head = branch.head else { return String(localized: "Detached HEAD: these commits aren’t on a branch.") }
+        guard let upstream = branch.upstream else { return String(localized: "\(String(describing: head)) doesn’t track a remote branch.") }
         let toPush = OverviewPresentation.countLabel(branch.ahead, "commit")
-        let incoming = OverviewPresentation.countLabel(branch.behind, "incoming commit")
+        let incoming = OverviewPresentation.countLabel(branch.behind, String(localized: "incoming commit"))
         switch (branch.ahead > 0, branch.behind > 0) {
-        case (true, true): return "\(toPush) to push · \(incoming) on \(upstream)"
-        case (true, false): return "\(toPush) not pushed to \(upstream)"
-        case (false, true): return "\(incoming) on \(upstream)"
-        case (false, false): return "In sync with \(upstream)"
+        case (true, true): return String(localized: "\(String(describing: toPush)) to push · \(String(describing: incoming)) on \(String(describing: upstream))")
+        case (true, false): return String(localized: "\(String(describing: toPush)) not pushed to \(String(describing: upstream))")
+        case (false, true): return String(localized: "\(String(describing: incoming)) on \(String(describing: upstream))")
+        case (false, false): return String(localized: "In sync with \(String(describing: upstream))")
         }
     }
 
@@ -128,9 +128,9 @@ enum HistoryPresentation {
         let seconds = max(0, now.timeIntervalSince(date))
         switch seconds {
         case ..<60: return "now"
-        case ..<3600: return "\(Int(seconds / 60))m"
-        case ..<86400: return "\(Int(seconds / 3600))h"
-        case ..<(7 * 86400): return "\(Int(seconds / 86400))d"
+        case ..<3600: return String(localized: "\(String(describing: Int(seconds / 60)))m")
+        case ..<86400: return String(localized: "\(String(describing: Int(seconds / 3600)))h")
+        case ..<(7 * 86400): return String(localized: "\(String(describing: Int(seconds / 86400)))d")
         default:
             let sameYear = calendar.component(.year, from: date) == calendar.component(.year, from: now)
             return sameYear
@@ -147,12 +147,12 @@ enum HistoryPresentation {
     }
 
     static func accessibilityLabel(_ commit: Commit, now: Date) -> String {
-        var parts = [commit.subject, "by \(commit.authorName)", spokenAge(commit.date, now: now)]
+        var parts = [commit.subject, String(localized: "by \(String(describing: commit.authorName))"), spokenAge(commit.date, now: now)]
         if commit.isMerge {
-            parts.insert("merge commit", at: 1)
+            parts.insert(String(localized: "merge commit"), at: 1)
         }
         if !commit.isPushed {
-            parts.append("not pushed")
+            parts.append(String(localized: "not pushed"))
         }
         return parts.joined(separator: ", ")
     }

@@ -34,7 +34,7 @@ struct HistoryTab: View {
         case nil, .loading:
             HStack(spacing: TawnySpace.s6) {
                 ProgressView().controlSize(.small)
-                Text("Loading commits…")
+                Text(String(localized: "Loading commits…"))
                     .font(TawnyType.meta.font)
                     .foregroundStyle(TawnyColor.textSecondary)
             }
@@ -42,21 +42,21 @@ struct HistoryTab: View {
         case let .failed(error):
             InlineFeedback(
                 .error,
-                title: "Couldn’t read the history",
-                message: "Git couldn’t list this repository’s commits.",
+                title: String(localized: "Couldn’t read the history"),
+                message: String(localized: "Git couldn’t list this repository’s commits."),
                 details: error.technicalDetails
             ) {
-                TawnyButton("Retry", size: .small) {
+                TawnyButton(String(localized: "Retry"), size: .small) {
                     Task { await model.loadHistory(item.id) }
                 }
             }
             .accessibilityIdentifier("history-error")
         case let .loaded(history) where history.commits.isEmpty:
             VStack(spacing: TawnySpace.s2) {
-                Text("No commits yet")
+                Text(String(localized: "No commits yet"))
                     .font(TawnyType.body.font.weight(.medium))
                     .foregroundStyle(TawnyColor.textPrimary)
-                Text("Make the first commit from the Changes tab.")
+                Text(String(localized: "Make the first commit from the Changes tab."))
                     .font(TawnyType.meta.font)
                     .foregroundStyle(TawnyColor.textSecondary)
             }
@@ -125,18 +125,18 @@ private struct CommitList: View {
                 .graphLanes(lanes)
                 HStack(spacing: TawnySpace.s6) {
                     if history.commits.count >= PopoverModel.historyLimit {
-                        Text("Showing the last \(PopoverModel.historyLimit) commits.")
+                        Text(String(localized: "Showing the last \(String(describing: PopoverModel.historyLimit)) commits."))
                             .font(TawnyType.meta.font)
                             .foregroundStyle(TawnyColor.textTertiary)
                     }
                     Spacer(minLength: 0)
-                    Button("Open Full Graph") {
+                    Button(String(localized: "Open Full Graph")) {
                         model.openGraph(id)
                     }
                     .buttonStyle(.plain)
                     .font(TawnyType.label.font)
                     .foregroundStyle(TawnyColor.accentText)
-                    .help("Open Full Graph (⇧⌘G)")
+                    .help(String(localized: "Open Full Graph (⇧⌘G)"))
                     .accessibilityIdentifier("open-full-graph")
                 }
                 .padding(.horizontal, TawnySpace.s6)
@@ -144,7 +144,7 @@ private struct CommitList: View {
             }
             .padding(.horizontal, -TawnySpace.s6)
             .accessibilityElement(children: .contain)
-            .accessibilityLabel("Commits")
+            .accessibilityLabel(String(localized: "Commits"))
             .accessibilityIdentifier("commit-list")
         }
     }
@@ -187,7 +187,7 @@ private struct CommitLine: View {
                     Text(commit.shortHash)
                         .font(TawnyType.mono.font)
                     if !commit.isPushed {
-                        Text("Not pushed")
+                        Text(String(localized: "Not pushed"))
                             .font(TawnyType.label.font)
                             .foregroundStyle(TawnyColor.accentText)
                     }
@@ -224,16 +224,16 @@ private struct CommitLine: View {
         .trackingHover($isHovered)
         .help(tooltip)
         .contextMenu {
-            Button(isOpen ? "Hide Details" : "Show Details", systemImage: "sidebar.right") {
+            Button(isOpen ? String(localized: "Hide Details") : String(localized: "Show Details"), systemImage: "sidebar.right") {
                 model.toggleCommit(id, commit.hash)
             }
-            Button("Copy Commit Hash", systemImage: "doc.on.doc") { model.copyCommitHash(commit) }
+            Button(String(localized: "Copy Commit Hash"), systemImage: "doc.on.doc") { model.copyCommitHash(commit) }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(HistoryPresentation.accessibilityLabel(commit, now: now))
         .accessibilityAddTraits(isOpen ? [.isStaticText, .isSelected] : .isStaticText)
-        .accessibilityAction(named: isOpen ? "Hide Details" : "Show Details") { model.toggleCommit(id, commit.hash) }
-        .accessibilityAction(named: "Copy Commit Hash") { model.copyCommitHash(commit) }
+        .accessibilityAction(named: isOpen ? String(localized: "Hide Details") : String(localized: "Show Details")) { model.toggleCommit(id, commit.hash) }
+        .accessibilityAction(named: String(localized: "Copy Commit Hash")) { model.copyCommitHash(commit) }
         .accessibilityIdentifier("commit-row-\(commit.shortHash)")
         .focusable()
         .focused(focus, equals: .commit(id, commit.hash))
@@ -316,9 +316,9 @@ private struct UpstreamMarker: View {
     }
 
     private var description: String {
-        guard incoming > 0 else { return "\(upstream) is here. Commits above it aren’t pushed yet." }
+        guard incoming > 0 else { return String(localized: "\(String(describing: upstream)) is here. Commits above it aren’t pushed yet.") }
         let commits = OverviewPresentation.countLabel(incoming, "commit")
-        return "\(upstream) has \(commits) you don’t have yet. Commits below this line are on it too."
+        return String(localized: "\(String(describing: upstream)) has \(String(describing: commits)) you don’t have yet. Commits below this line are on it too.")
     }
 }
 
@@ -338,7 +338,7 @@ private struct HistoryIncomingBlock: View {
                 Image(systemName: "arrow.down")
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(TawnyColor.info)
-                Text("\(incoming.totalCount) incoming on \(upstream)")
+                Text(String(localized: "\(String(describing: incoming.totalCount)) incoming on \(String(describing: upstream))"))
                     .font(TawnyType.meta.font.weight(.medium))
                     .foregroundStyle(TawnyColor.textSecondary)
                 Spacer(minLength: 0)
@@ -361,7 +361,7 @@ private struct HistoryIncomingBlock: View {
                 .accessibilityIdentifier("commit-row-\(commit.shortHash)")
             }
             if incoming.totalCount > incoming.commits.count {
-                Text("and \(incoming.totalCount - incoming.commits.count) more")
+                Text(String(localized: "and \(String(describing: incoming.totalCount - incoming.commits.count)) more"))
                     .font(TawnyType.meta.font)
                     .foregroundStyle(TawnyColor.textSecondary)
                     .padding(.leading, TawnySpace.s6 + lanes.gutter)

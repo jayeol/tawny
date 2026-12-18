@@ -33,7 +33,7 @@ struct AccountsPane: View {
                 Group {
                     if settings.forgeAccounts.isEmpty {
                         Text(
-                            "No accounts yet. Add one to show pull request and merge request status for repositories on its host."
+                            String(localized: "No accounts yet. Add one to show pull request and merge request status for repositories on its host.")
                         )
                         .multilineTextAlignment(.center)
                         .foregroundStyle(TawnyColor.textSecondary)
@@ -43,7 +43,7 @@ struct AccountsPane: View {
                         .overlay(RoundedRectangle(cornerRadius: TawnyRadius.sm).strokeBorder(.separator))
                         .accessibilityIdentifier("accounts-empty")
                     } else {
-                        SettingsRowList(identifier: "settings-accounts", label: "Accounts") {
+                        SettingsRowList(identifier: "settings-accounts", label: String(localized: "Accounts")) {
                             ForEach(settings.forgeAccounts) { account in
                                 row(account, pullRequests)
                             }
@@ -53,7 +53,7 @@ struct AccountsPane: View {
                 .frame(height: Self.listHeight)
 
                 HStack {
-                    Button("Add Account…") {
+                    Button(String(localized: "Add Account…")) {
                         addingHost = ""
                         isAdding = true
                     }
@@ -61,16 +61,16 @@ struct AccountsPane: View {
                     Spacer()
                 }
 
-                Text("""
+                Text(String(localized: "settings.AccountsPane.help", defaultValue: """
                 Click an account for its token, Test Connection and SSH. Tokens are kept in your Keychain; until Tawny is \
                 signed with a Developer ID, macOS asks again after each update before Tawny can read them. Signing in \
                 with gh or glab avoids that.
-                """)
+                """))
                 .font(.callout)
                 .foregroundStyle(TawnyColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             } else {
-                Text("Pull request status needs Git. Choose a git in Git & Refresh first.")
+                Text(String(localized: "Pull request status needs Git. Choose a git in Git & Refresh first."))
                     .foregroundStyle(TawnyColor.textSecondary)
             }
         }
@@ -110,7 +110,7 @@ struct AccountsPane: View {
         ) {
             AccountLine(account: account, problem: pullRequests.hostErrors[account.id], ssh: pullRequests.sshStatuses[account.id])
         } accessory: {
-            Toggle("Show \(account.kind.requestNoun) status for \(account.title)", isOn: Binding(
+            Toggle(String(localized: "Show \(String(describing: account.kind.requestNoun)) status for \(String(describing: account.title))"), isOn: Binding(
                 get: { account.isEnabled },
                 set: { isOn in settings.updateForgeAccount(account.id) { $0.isEnabled = isOn } }
             ))
@@ -155,9 +155,9 @@ private struct AccountLine: View {
     /// In words, never colour alone: pull request status, then SSH ("zachary.goh · SSH works").
     private var status: some View {
         let requests: String? = if !account.isEnabled {
-            "Off"
+            String(localized: "Off")
         } else if problem != nil {
-            "Needs attention"
+            String(localized: "Needs attention")
         } else {
             account.login
         }
@@ -211,15 +211,15 @@ private struct AccountDetail: View {
     var body: some View {
         VStack(alignment: .leading, spacing: TawnySpace.s12) {
             VStack(alignment: .leading, spacing: TawnySpace.s6) {
-                SettingsSectionHeading(kind == .github ? "Pull request status" : "Merge request status")
+                SettingsSectionHeading(kind == .github ? String(localized: "Pull request status") : String(localized: "Merge request status"))
                 HStack(spacing: TawnySpace.s6) {
-                    Text("Token:")
-                    Text(hasCheckedSource ? PullRequestPresentation.sourceDescription(source, kind: kind) : "Checking…")
+                    Text(String(localized: "Token:"))
+                    Text(hasCheckedSource ? PullRequestPresentation.sourceDescription(source, kind: kind) : String(localized: "Checking…"))
                         .foregroundStyle(TawnyColor.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("token-source-\(key)")
                     Spacer(minLength: 0)
-                    Button("Test Connection") { runTest() }
+                    Button(String(localized: "Test Connection")) { runTest() }
                         .controlSize(.small)
                         .disabled(test == .testing || !hasCheckedSource || source == nil)
                         .accessibilityIdentifier("test-connection-\(key)")
@@ -244,17 +244,17 @@ private struct AccountDetail: View {
 
             Divider()
             HStack {
-                Link("Create a token on \(account.siteName)", destination: account.newTokenURL)
+                Link(String(localized: "Create a token on \(String(describing: account.siteName))"), destination: account.newTokenURL)
                     .accessibilityIdentifier("create-token-\(key)")
                 Spacer(minLength: 0)
-                Button("Remove Account…") { isConfirmingRemoval = true }
+                Button(String(localized: "Remove Account…")) { isConfirmingRemoval = true }
                     .accessibilityIdentifier("remove-account-\(key)")
             }
         }
         .task { await loadSource() }
-        .confirmationDialog("Remove the \(account.title) account?", isPresented: $isConfirmingRemoval) {
-            Button("Remove Account", role: .destructive, action: remove)
-            Button("Cancel", role: .cancel) {}
+        .confirmationDialog(String(localized: "Remove the \(String(describing: account.title)) account?"), isPresented: $isConfirmingRemoval) {
+            Button(String(localized: "Remove Account"), role: .destructive, action: remove)
+            Button(String(localized: "Cancel"), role: .cancel) {}
         } message: {
             Text(removalMessage)
         }
@@ -263,10 +263,10 @@ private struct AccountDetail: View {
     @ViewBuilder private var tokenField: some View {
         if source == .personalAccessToken {
             HStack(spacing: TawnySpace.s6) {
-                Text("A personal access token is saved.")
+                Text(String(localized: "A personal access token is saved."))
                     .foregroundStyle(TawnyColor.textSecondary)
                 Spacer(minLength: 0)
-                Button("Remove Token") {
+                Button(String(localized: "Remove Token")) {
                     pullRequests.removePersonalToken(for: account)
                     test = .idle
                     Task { await loadSource() }
@@ -276,12 +276,12 @@ private struct AccountDetail: View {
             }
         } else {
             HStack(spacing: TawnySpace.s6) {
-                SecureField("Personal access token", text: $pasted, prompt: Text("Paste a personal access token"))
+                SecureField(String(localized: "Personal access token"), text: $pasted, prompt: Text(String(localized: "Paste a personal access token")))
                     .labelsHidden()
                     .textFieldStyle(.roundedBorder)
                     .onSubmit(saveToken)
                     .accessibilityIdentifier("token-field-\(key)")
-                Button("Save", action: saveToken)
+                Button(String(localized: "Save"), action: saveToken)
                     .disabled(pasted.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
             if let saveError {
@@ -298,9 +298,9 @@ private struct AccountDetail: View {
             EmptyView()
         case .testing:
             ProgressView().controlSize(.small)
-            Text("Connecting…").foregroundStyle(TawnyColor.textSecondary)
+            Text(String(localized: "Connecting…")).foregroundStyle(TawnyColor.textSecondary)
         case let .connected(login):
-            Label("Connected as \(login)", systemImage: "checkmark.circle.fill")
+            Label(String(localized: "Connected as \(String(describing: login))"), systemImage: "checkmark.circle.fill")
                 .foregroundStyle(TawnyColor.success)
                 .accessibilityIdentifier("connection-result-\(key)")
         }
@@ -324,18 +324,18 @@ private struct AccountDetail: View {
 
     private var footer: String {
         let scopes = switch kind {
-        case .github: "(fine-grained with read-only Pull requests and Commit statuses, or classic with repo)"
-        case .gitlab: "with the read_api scope"
+        case .github: String(localized: "(fine-grained with read-only Pull requests and Commit statuses, or classic with repo)")
+        case .gitlab: String(localized: "with the read_api scope")
         }
-        return "Tawny only reads each branch’s \(kind.requestNoun), checks and reviews. It uses \(kind.cliName)’s sign-in "
-            + "for \(account.hostname) when there is one, otherwise a token \(scopes)."
+        return String(localized: "Tawny only reads each branch’s \(String(describing: kind.requestNoun)), checks and reviews. It uses \(String(describing: kind.cliName))’s sign-in ")
+            + String(localized: "for \(String(describing: account.hostname)) when there is one, otherwise a token \(String(describing: scopes)).")
     }
 
     private var removalMessage: String {
-        let status = "Its repositories stop showing \(kind.requestNoun) status."
+        let status = String(localized: "Its repositories stop showing \(String(describing: kind.requestNoun)) status.")
         return source == .personalAccessToken
-            ? status + " Its token is deleted from your Keychain."
-            : status + " \(kind.cliName)’s own sign-in isn’t changed."
+            ? status + String(localized: " Its token is deleted from your Keychain.")
+            : status + String(localized: " \(String(describing: kind.cliName))’s own sign-in isn’t changed.")
     }
 
     private func remove() {
@@ -363,7 +363,7 @@ private struct AccountDetail: View {
                 runTest()
             }
         } catch {
-            saveError = "The token couldn’t be saved in your Keychain. Check that the login keychain is unlocked, then try again."
+            saveError = String(localized: "The token couldn’t be saved in your Keychain. Check that the login keychain is unlocked, then try again.")
         }
     }
 

@@ -25,27 +25,27 @@ struct AddAccountSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: TawnySpace.s12) {
-            Text("Add Account")
+            Text(String(localized: "Add Account"))
                 .font(.headline)
 
             Form {
-                Picker("Platform", selection: $kind) {
+                Picker(String(localized: "Platform"), selection: $kind) {
                     ForEach(ForgeKind.allCases) { kind in
                         Text(kind.name).tag(kind)
                     }
                 }
                 .accessibilityIdentifier("add-account-platform")
 
-                TextField("Host", text: $host, prompt: Text(kind.defaultHost))
+                TextField(String(localized: "Host"), text: $host, prompt: Text(kind.defaultHost))
                     .onSubmit(add)
                     .onChange(of: host) { problem = nil }
                     .accessibilityIdentifier("add-account-host")
             }
 
-            Text("""
-            Leave the host empty for \(kind.defaultHost). For \(kind == .github ? "GitHub Enterprise" : "a self-hosted GitLab"), \
+            Text(String(localized: "settings.AddAccountSheet.help", defaultValue: """
+            Leave the host empty for \(kind.defaultHost). For \(kind == .github ? "GitHub Enterprise" : String(localized: "a self-hosted GitLab")), \
             enter its host, like \(kind == .github ? "github.example.com" : "gitlab.example.com").
-            """)
+            """))
             .font(.callout)
             .foregroundStyle(TawnyColor.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
@@ -59,9 +59,9 @@ struct AddAccountSheet: View {
 
             HStack {
                 Spacer()
-                Button("Cancel", role: .cancel) { dismiss() }
+                Button(String(localized: "Cancel"), role: .cancel) { dismiss() }
                     .keyboardShortcut(.cancelAction)
-                Button("Add Account", action: add)
+                Button(String(localized: "Add Account"), action: add)
                     .keyboardShortcut(.defaultAction)
                     .accessibilityIdentifier("add-account-confirm")
             }

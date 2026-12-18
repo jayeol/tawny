@@ -30,7 +30,7 @@ public struct IncomingCommitModel: Identifiable, Equatable, Sendable {
         self.age = age
         self.tooltip = tooltip.isEmpty ? "\(subject)\n\(shortHash) · \(authorName)" : tooltip
         self.accessibilityLabel = accessibilityLabel
-            .isEmpty ? "\(subject), by \(authorName), \(age), incoming" : accessibilityLabel
+            .isEmpty ? String(localized: "\(String(describing: subject)), by \(String(describing: authorName)), \(String(describing: age)), incoming") : accessibilityLabel
     }
 }
 
@@ -95,7 +95,7 @@ public struct IncomingCommitRow: View {
                         .font(TawnyType.mono.font)
                         .layoutPriority(1)
                     if showsTag {
-                        Text("Incoming")
+                        Text(String(localized: "Incoming"))
                             .font(TawnyType.label.font)
                             .foregroundStyle(TawnyColor.info)
                             .layoutPriority(1)
@@ -132,15 +132,15 @@ public struct IncomingCommitRow: View {
         .trackingHover($isHovered)
         .help(model.tooltip)
         .contextMenu {
-            Button(isSelected ? "Hide Details" : "Show Details", systemImage: "sidebar.right", action: onSelect)
-            Button("Copy Commit Hash", systemImage: "doc.on.doc", action: onCopyHash)
+            Button(isSelected ? String(localized: "Hide Details") : String(localized: "Show Details"), systemImage: "sidebar.right", action: onSelect)
+            Button(String(localized: "Copy Commit Hash"), systemImage: "doc.on.doc", action: onCopyHash)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(model.accessibilityLabel)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction(.default, onSelect)
-        .accessibilityAction(named: isSelected ? "Hide Details" : "Show Details", onSelect)
-        .accessibilityAction(named: "Copy Commit Hash", onCopyHash)
+        .accessibilityAction(named: isSelected ? String(localized: "Hide Details") : String(localized: "Show Details"), onSelect)
+        .accessibilityAction(named: String(localized: "Copy Commit Hash"), onCopyHash)
         .focusable()
         .focused($isFocused)
         .focusEffectDisabled()
@@ -206,7 +206,7 @@ public struct IncomingDisclosureHeader: View {
                 Image(systemName: "arrow.down")
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(TawnyColor.info)
-                Text("\(count) incoming")
+                Text(String(localized: "\(String(describing: count)) incoming"))
                     .font(TawnyType.meta.font.weight(.medium))
                     .monospacedDigit()
                     .foregroundStyle(TawnyColor.textPrimary)
@@ -239,7 +239,7 @@ public struct IncomingDisclosureHeader: View {
             }
         }
         .trackingHover($isHovered)
-        .help(tooltip ?? (isExpanded ? "Hide incoming commits" : "Show incoming commits"))
+        .help(tooltip ?? (isExpanded ? String(localized: "Hide incoming commits") : String(localized: "Show incoming commits")))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityLabel)
         .accessibilityAddTraits(.isButton)
@@ -255,7 +255,7 @@ public struct IncomingDisclosureHeader: View {
     }
 
     private var accessibilityLabel: String {
-        let base = count == 1 ? "1 incoming commit" : "\(count) incoming commits"
+        let base = count == 1 ? String(localized: "1 incoming commit") : String(localized: "\(String(describing: count)) incoming commits")
         guard let pullNote else { return base }
         return "\(base), \(pullNote)"
     }

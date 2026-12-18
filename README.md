@@ -193,3 +193,11 @@ plutil -insert NSAppTransportSecurity -json '{"NSExceptionDomains":{"git.example
 
 Only GitLab account checks and merge request reads for this exact host use HTTP.
 Redirects are blocked. SSH key uploads still require HTTPS. Do not commit private hostnames or tokens.
+
+### Simplified Chinese
+
+Tawny follows the macOS app language. Select Simplified Chinese or English in
+System Settings → General → Language & Region → Applications, then relaunch Tawny.
+The Simplified Chinese translations are in `Tawny/zh-Hans.lproj/Localizable.strings`.
+Git terminology follows SourceGit's Simplified Chinese locale, including 拉取 (fetch),
+拉回 (pull), 推送 (push), 贮藏 (stash) and 变基 (rebase).

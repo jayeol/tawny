@@ -77,7 +77,7 @@ public extension RepositoryStore {
         }
         let key = realPath(root.path)
         if items.contains(where: { $0.id != id && realPath($0.repository.path.path) == key }) {
-            throw GitError(kind: .unknown, output: "\(root.path) is already in Tawny.")
+            throw GitError(kind: .unknown, output: String(localized: "\(String(describing: root.path)) is already in Tawny."))
         }
         watchers.removeValue(forKey: id)?.stop()
         let old = items[index].repository

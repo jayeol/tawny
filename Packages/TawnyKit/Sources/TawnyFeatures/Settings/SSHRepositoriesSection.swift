@@ -24,7 +24,7 @@ struct SSHRepositoriesSection: View {
             if items.count > 1 {
                 HStack {
                     Spacer(minLength: 0)
-                    Button("Use SSH for All…") { confirming = items }
+                    Button(String(localized: "Use SSH for All…")) { confirming = items }
                         .disabled(!switching.isEmpty)
                         .accessibilityIdentifier("ssh-switch-all-\(account.host)")
                 }
@@ -41,11 +41,11 @@ struct SSHRepositoriesSection: View {
                 }
             })
         ) {
-            Button(confirming.count == 1 ? "Use SSH" : "Use SSH for \(confirming.count) Repositories") {
+            Button(confirming.count == 1 ? String(localized: "Use SSH") : String(localized: "Use SSH for \(String(describing: confirming.count)) Repositories")) {
                 let items = confirming
                 Task { await switchToSSH(items) }
             }
-            Button("Cancel", role: .cancel) {}
+            Button(String(localized: "Cancel"), role: .cancel) {}
         } message: {
             Text(confirmationMessage)
         }
@@ -54,6 +54,7 @@ struct SSHRepositoriesSection: View {
     private func row(_ item: RepoItem) -> some View {
         let remote = repositories.trackedRemotes[item.id]
         let name = item.repository.displayName
+        let scheme = remote?.url.lowercased().hasPrefix("http://") == true ? "HTTP" : "HTTPS"
         return VStack(alignment: .leading, spacing: TawnySpace.s2) {
             HStack(spacing: TawnySpace.s8) {
                 Image(systemName: "folder")
@@ -62,17 +63,17 @@ struct SSHRepositoriesSection: View {
                 Text(name)
                     .lineLimit(1)
                     .truncationMode(.middle)
-                Text("HTTPS → SSH")
+                Text("\(scheme) → SSH")
                     .font(.caption)
                     .foregroundStyle(TawnyColor.textSecondary)
                 Spacer(minLength: 0)
                 if switching.contains(item.id) {
                     ProgressView().controlSize(.small)
-                    Text("Checking…")
+                    Text(String(localized: "Checking…"))
                         .font(.callout)
                         .foregroundStyle(TawnyColor.textSecondary)
                 } else {
-                    Button("Use SSH…") { confirming = [item] }
+                    Button(String(localized: "Use SSH…")) { confirming = [item] }
                         .controlSize(.small)
                         .disabled(!switching.isEmpty)
                         .accessibilityIdentifier("ssh-switch-\(name)")
@@ -88,23 +89,23 @@ struct SSHRepositoriesSection: View {
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("\(name), uses HTTPS")
+        .accessibilityLabel(String(localized: "\(String(describing: name)), uses \(scheme)"))
     }
 
     private var confirmationTitle: String {
         confirming.count == 1
-            ? "Use SSH for \(confirming[0].repository.displayName)?"
-            : "Use SSH for \(confirming.count) repositories?"
+            ? String(localized: "Use SSH for \(String(describing: confirming[0].repository.displayName))?")
+            : String(localized: "Use SSH for \(String(describing: confirming.count)) repositories?")
     }
 
     private var confirmationMessage: String {
         let what = if confirming.count == 1, let remote = repositories.trackedRemotes[confirming[0].id], let ssh = remote.sshURL {
-            "\(remote.name) changes from \(remote.url) to \(ssh)."
+            String(localized: "\(String(describing: remote.name)) changes from \(String(describing: remote.url)) to \(String(describing: ssh)).")
         } else {
-            "Each one’s remote changes from its HTTPS URL to the SSH one: "
+            String(localized: "Each one’s remote changes to SSH: ")
                 + confirming.map(\.repository.displayName).joined(separator: ", ") + "."
         }
-        return what + " Tawny checks the new URL with git ls-remote first and puts the old one back if it doesn’t work."
+        return what + String(localized: " Tawny checks the new URL with git ls-remote first and puts the old one back if it doesn’t work.")
     }
 
     private func switchToSSH(_ items: [RepoItem]) async {
@@ -114,7 +115,7 @@ struct SSHRepositoriesSection: View {
             do {
                 try await repositories.switchRemoteToSSH(item.id)
             } catch {
-                problems[item.id] = "Still on HTTPS. " + ErrorCopy.message(error, action: nil)
+                problems[item.id] = String(localized: "Remote unchanged. ") + ErrorCopy.message(error, action: nil)
             }
             switching.remove(item.id)
         }

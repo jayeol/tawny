@@ -45,7 +45,7 @@ struct MergeSheetView<Focus: Hashable>: View {
         case .loading:
             HStack(spacing: TawnySpace.s6) {
                 ProgressView().controlSize(.small)
-                Text("Reading commits…")
+                Text(String(localized: "Reading commits…"))
                     .font(TawnyType.meta.font)
                     .foregroundStyle(TawnyColor.textSecondary)
             }
@@ -53,11 +53,11 @@ struct MergeSheetView<Focus: Hashable>: View {
         case let .failed(error):
             InlineFeedback(
                 .error,
-                title: "Couldn’t compare the branches",
+                title: String(localized: "Couldn’t compare the branches"),
                 message: ErrorCopy.message(error, action: nil),
                 details: error.technicalDetails
             ) {
-                TawnyButton("Retry", size: .small) { Task { await sheet.load() } }
+                TawnyButton(String(localized: "Retry"), size: .small) { Task { await sheet.load() } }
             }
         case let .loaded(preview):
             loaded(preview)
@@ -83,9 +83,9 @@ struct MergeSheetView<Focus: Hashable>: View {
                     details: error.technicalDetails
                 ) {
                     if sheet.offersStash {
-                        TawnyButton("Stash and Merge", size: .small) { onMerge(true) }
+                        TawnyButton(String(localized: "Stash and Merge"), size: .small) { onMerge(true) }
                             .disabled(sheet.isMerging)
-                            .help("Stash your uncommitted changes, merge, then put them back")
+                            .help(String(localized: "Stash your uncommitted changes, merge, then put them back"))
                             .accessibilityIdentifier("stash-and-merge-button")
                     }
                 }
@@ -102,7 +102,7 @@ struct MergeSheetView<Focus: Hashable>: View {
                         MergeCommitRow(commit: commit, now: context.date)
                     }
                     if preview.incomingCount > preview.incoming.count {
-                        Text("and \(preview.incomingCount - preview.incoming.count) more")
+                        Text(String(localized: "and \(String(describing: preview.incomingCount - preview.incoming.count)) more"))
                             .font(TawnyType.meta.font)
                             .foregroundStyle(TawnyColor.textSecondary)
                             .padding(.horizontal, TawnySpace.s6)
@@ -118,7 +118,7 @@ struct MergeSheetView<Focus: Hashable>: View {
             .overlay(RoundedRectangle(cornerRadius: TawnyRadius.sm).strokeBorder(TawnyColor.separator, lineWidth: 0.5))
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Incoming commits")
+        .accessibilityLabel(String(localized: "Incoming commits"))
         .accessibilityIdentifier("merge-commits")
     }
 
@@ -137,7 +137,7 @@ struct MergeSheetView<Focus: Hashable>: View {
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("How to merge")
+        .accessibilityLabel(String(localized: "How to merge"))
     }
 
     @ViewBuilder
@@ -145,9 +145,9 @@ struct MergeSheetView<Focus: Hashable>: View {
         if sheet.usesMessage {
             let isFocused = focus.wrappedValue == messageFocus
             TextField(
-                "Merge commit message",
+                String(localized: "Merge commit message"),
                 text: Binding(get: { sheet.message }, set: { sheet.message = $0 }),
-                prompt: Text("Merge commit message…").foregroundStyle(TawnyColor.textTertiary),
+                prompt: Text(String(localized: "Merge commit message…")).foregroundStyle(TawnyColor.textTertiary),
                 axis: .vertical
             )
             .lineLimit(1 ... 3)
@@ -177,7 +177,7 @@ struct MergeSheetView<Focus: Hashable>: View {
             .onAppear { requestFocus() }
             .onChange(of: focusRequests) { requestFocus() }
         } else {
-            Text("No merge commit, so no message.")
+            Text(String(localized: "No merge commit, so no message."))
                 .font(TawnyType.meta.font)
                 .foregroundStyle(TawnyColor.textSecondary)
                 .accessibilityIdentifier("merge-no-message")
@@ -188,15 +188,15 @@ struct MergeSheetView<Focus: Hashable>: View {
         HStack(spacing: TawnySpace.s6) {
             if sheet.preview?.isUpToDate == true {
                 Spacer(minLength: 0)
-                TawnyButton("Done", kind: .primary) { onCancel() }
+                TawnyButton(String(localized: "Done"), kind: .primary) { onCancel() }
                     .keyboardShortcut(.defaultAction)
                     .accessibilityIdentifier("merge-done-button")
             } else {
-                TawnyButton("Cancel", kind: .secondary) { onCancel() }
+                TawnyButton(String(localized: "Cancel"), kind: .secondary) { onCancel() }
                     .keyboardShortcut(.cancelAction)
                     .accessibilityIdentifier("merge-cancel-button")
                 Spacer(minLength: 0)
-                TawnyButton("Merge", kind: .primary, loadingTitle: sheet.isMerging ? "Merging…" : nil, loadingActivity: .merge) {
+                TawnyButton(String(localized: "Merge"), kind: .primary, loadingTitle: sheet.isMerging ? String(localized: "Merging…") : nil, loadingActivity: .merge) {
                     onMerge(false)
                 }
                 .disabled(!sheet.canMerge && !sheet.isMerging)
@@ -207,11 +207,11 @@ struct MergeSheetView<Focus: Hashable>: View {
     }
 
     private var mergeHelp: String {
-        guard let preview = sheet.preview else { return "Reading what the merge would bring in" }
+        guard let preview = sheet.preview else { return String(localized: "Reading what the merge would bring in") }
         if sheet.usesMessage, sheet.message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return "Write a merge commit message first."
+            return String(localized: "Write a merge commit message first.")
         }
-        return "Merge \(preview.source.name) into \(preview.currentBranch ?? "HEAD"). Nothing is pushed."
+        return String(localized: "Merge \(String(describing: preview.source.name)) into \(String(describing: preview.currentBranch ?? "HEAD")). Nothing is pushed.")
     }
 
     private func requestFocus() {

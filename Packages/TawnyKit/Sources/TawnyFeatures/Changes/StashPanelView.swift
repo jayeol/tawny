@@ -41,15 +41,15 @@ struct StashPanelView: View {
     private func content(_ open: OpenStash) -> some View {
         switch open.state {
         case .loading:
-            DelayedSpinner(label: "Loading the stash diff")
+            DelayedSpinner(label: String(localized: "Loading the stash diff"))
         case let .failed(message):
-            DiffNotice(systemImage: "exclamationmark.triangle", title: "Couldn’t show the stash", detail: message)
+            DiffNotice(systemImage: "exclamationmark.triangle", title: String(localized: "Couldn’t show the stash"), detail: message)
         case let .loaded(diff):
             if diff.isTooLarge {
                 DiffNotice(
                     systemImage: "doc.text",
-                    title: "This diff is too large to show here",
-                    detail: "It has more than 5,000 lines or is larger than 1 MB."
+                    title: String(localized: "This diff is too large to show here"),
+                    detail: String(localized: "It has more than 5,000 lines or is larger than 1 MB.")
                 )
             } else if let diffModel = open.model, !diffModel.files.isEmpty {
                 StashDiffView(diffModel, layout: settings?.diffLayout ?? .inline)
@@ -58,8 +58,8 @@ struct StashPanelView: View {
             } else {
                 DiffNotice(
                     systemImage: "doc.text",
-                    title: "No file changes",
-                    detail: "This stash doesn’t contain any text differences."
+                    title: String(localized: "No file changes"),
+                    detail: String(localized: "This stash doesn’t contain any text differences.")
                 )
             }
         }

@@ -200,7 +200,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         if hotKey == nil {
             settings.hotKeyProblem =
-                "\(shortcut.displayString) is already used by another app or by macOS. Choose another shortcut."
+                String(localized: "\(String(describing: shortcut.displayString)) is already used by another app or by macOS. Choose another shortcut.")
         }
     }
 

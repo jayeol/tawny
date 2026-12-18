@@ -81,7 +81,7 @@ enum IncomingPresentation {
         return IncomingCommitModel(
             hash: commit.hash,
             shortHash: commit.shortHash,
-            subject: commit.subject.isEmpty ? "(no message)" : commit.subject,
+            subject: commit.subject.isEmpty ? String(localized: "(no message)") : commit.subject,
             authorName: commit.authorName,
             age: HistoryPresentation.age(commit.date, now: now),
             tooltip: "\(commit.subject)\n\(commit.shortHash) · \(commit.authorName) · \(date)",
@@ -107,23 +107,23 @@ enum IncomingPresentation {
         switch behavior {
         case .merge:
             return PullNote(
-                label: "Pull will merge",
+                label: String(localized: "Pull will merge"),
                 isWarning: false,
-                tooltip: "Your branch is \(ahead) ahead and \(behind) behind. Pulling will merge upstream commits."
+                tooltip: String(localized: "Your branch is \(String(describing: ahead)) ahead and \(String(describing: behind)) behind. Pulling will merge upstream commits.")
             )
         case .rebase:
             return PullNote(
-                label: "Pull will rebase",
+                label: String(localized: "Pull will rebase"),
                 isWarning: false,
-                tooltip: "Your branch is \(ahead) ahead and \(behind) behind. "
-                    + "Pulling will rebase your commits onto \(upstream ?? "the remote branch")."
+                tooltip: String(localized: "Your branch is \(String(describing: ahead)) ahead and \(String(describing: behind)) behind. ")
+                    + String(localized: "Pulling will rebase your commits onto \(String(describing: upstream ?? "the remote branch")).")
             )
         case .unset:
             return PullNote(
-                label: "Set pull.rebase",
+                label: String(localized: "Set pull.rebase"),
                 isWarning: true,
-                tooltip: "Your branch is \(ahead) ahead and \(behind) behind, and `pull.rebase` isn’t set. "
-                    + "Choose with `git config pull.rebase false` (merge) or `true` (rebase)."
+                tooltip: String(localized: "Your branch is \(String(describing: ahead)) ahead and \(String(describing: behind)) behind, and `pull.rebase` isn’t set. ")
+                    + String(localized: "Choose with `git config pull.rebase false` (merge) or `true` (rebase).")
             )
         }
     }

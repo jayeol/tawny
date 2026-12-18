@@ -25,7 +25,7 @@ public struct PullRequestBadgeModel: Sendable, Equatable {
     public var noun: String
     public var content: Content
 
-    public init(noun: String = "pull request", content: Content) {
+    public init(noun: String = String(localized: "pull request"), content: Content) {
         self.noun = noun
         self.content = content
     }
@@ -37,7 +37,7 @@ public struct PullRequestBadgeModel: Sendable, Equatable {
         state: State = .open,
         checks: Checks = .none,
         review: Review? = nil,
-        noun: String = "pull request"
+        noun: String = String(localized: "pull request")
     ) -> PullRequestBadgeModel {
         PullRequestBadgeModel(
             noun: noun,
@@ -53,17 +53,17 @@ public struct PullRequestBadgeModel: Sendable, Equatable {
 
         var summary: String {
             switch self {
-            case .merged: "Merged"
-            case .closed: "Closed"
-            case .checksFailing: "Checks failing"
-            case .changesRequested: "Changes requested"
-            case .draft: "Draft"
-            case .checksRunning: "Checks running"
-            case .reviewRequired: "Review required"
-            case .approved: "Approved"
-            case .checksPassing: "Checks passing"
-            case .open: "Open"
-            case .unavailable: "Status unavailable"
+            case .merged: String(localized: "Merged")
+            case .closed: String(localized: "Closed")
+            case .checksFailing: String(localized: "Checks failing")
+            case .changesRequested: String(localized: "Changes requested")
+            case .draft: String(localized: "Draft")
+            case .checksRunning: String(localized: "Checks running")
+            case .reviewRequired: String(localized: "Review required")
+            case .approved: String(localized: "Approved")
+            case .checksPassing: String(localized: "Checks passing")
+            case .open: String(localized: "request.open", defaultValue: "Open")
+            case .unavailable: String(localized: "Status unavailable")
             }
         }
 
@@ -137,7 +137,7 @@ public struct PullRequestBadgeModel: Sendable, Equatable {
         if case let .request(number, _, _, _, _) = content {
             return number
         }
-        return "Unavailable"
+        return String(localized: "Unavailable")
     }
 
     /// Open or draft checks that failed: the only state the collapsed row marks, so the list stays calm.
@@ -152,25 +152,25 @@ public struct PullRequestBadgeModel: Sendable, Equatable {
     public var accessibilityLabel: String {
         switch content {
         case let .unavailable(reason):
-            return "\(noun.capitalizedFirst) status unavailable. \(reason)"
+            return String(localized: "\(String(describing: noun.capitalizedFirst)) status unavailable. \(String(describing: reason))")
         case let .request(number, title, state, checks, review):
             var parts = ["\(noun.capitalizedFirst) \(number.dropFirst())", title]
             switch state {
             case .open: break
-            case .draft: parts.append("draft")
-            case .merged: parts.append("merged")
-            case .closed: parts.append("closed")
+            case .draft: parts.append(String(localized: "draft"))
+            case .merged: parts.append(String(localized: "merged"))
+            case .closed: parts.append(String(localized: "closed"))
             }
             switch checks {
-            case .passing: parts.append("checks passing")
-            case .failing: parts.append("checks failing")
-            case .running: parts.append("checks running")
+            case .passing: parts.append(String(localized: "checks passing"))
+            case .failing: parts.append(String(localized: "checks failing"))
+            case .running: parts.append(String(localized: "checks running"))
             case .none: break
             }
             switch review {
-            case .approved?: parts.append("approved")
-            case .changesRequested?: parts.append("changes requested")
-            case .reviewRequired?: parts.append("review required")
+            case .approved?: parts.append(String(localized: "approved"))
+            case .changesRequested?: parts.append(String(localized: "changes requested"))
+            case .reviewRequired?: parts.append(String(localized: "review required"))
             case nil: break
             }
             return parts.joined(separator: ", ")
@@ -191,7 +191,7 @@ public struct PullRequestBadgeModel: Sendable, Equatable {
     /// For the row's spoken summary when collapsed: "checks failing on pull request 128".
     public var rowNote: String? {
         guard checksFailing, case let .request(number, _, _, _, _) = content else { return nil }
-        return "checks failing on \(noun) \(number.dropFirst())"
+        return String(localized: "checks failing on \(String(describing: noun)) \(String(describing: number.dropFirst()))")
     }
 }
 
@@ -260,9 +260,9 @@ public struct PullRequestBadge: View {
 
     private var hint: String {
         if case .unavailable = model.content {
-            return "Opens Settings"
+            return String(localized: "Opens Settings")
         }
-        return "Opens the \(model.noun) in your browser"
+        return String(localized: "Opens the \(String(describing: model.noun)) in your browser")
     }
 }
 

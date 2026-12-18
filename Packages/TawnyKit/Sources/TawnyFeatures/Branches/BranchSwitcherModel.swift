@@ -218,15 +218,15 @@ enum BranchSwitcherModel {
         let spokenAge = branch.lastCommitDate.map { HistoryPresentation.spokenAge($0, now: now) } ?? ""
         var parts = [branch.name]
         if branch.isCurrent {
-            parts.append("current branch")
+            parts.append(String(localized: "current branch"))
         } else if branch.isRemote {
-            parts.append("remote branch")
+            parts.append(String(localized: "remote branch"))
         }
         if !spokenAge.isEmpty {
-            parts.append("updated \(spokenAge)")
+            parts.append(String(localized: "updated \(String(describing: spokenAge))"))
         }
         let tooltip: String = if branch.isRemote {
-            "\(branch.name) (creates local branch \(branch.localName))"
+            String(localized: "\(String(describing: branch.name)) (creates local branch \(String(describing: branch.localName)))")
         } else if let upstream = branch.upstream {
             "\(branch.name) → \(upstream)"
         } else {

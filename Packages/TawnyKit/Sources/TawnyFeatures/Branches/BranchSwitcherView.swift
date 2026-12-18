@@ -39,7 +39,7 @@ struct BranchSwitcherView: View {
         case nil, .loading:
             HStack(spacing: TawnySpace.s6) {
                 ProgressView().controlSize(.small)
-                Text("Loading branches…")
+                Text(String(localized: "Loading branches…"))
                     .font(TawnyType.meta.font)
                     .foregroundStyle(TawnyColor.textSecondary)
             }
@@ -47,11 +47,11 @@ struct BranchSwitcherView: View {
         case let .failed(error):
             InlineFeedback(
                 .error,
-                title: "Couldn’t list branches",
+                title: String(localized: "Couldn’t list branches"),
                 message: ErrorCopy.message(error, action: nil),
                 details: error.technicalDetails
             ) {
-                TawnyButton("Retry", size: .small) {
+                TawnyButton(String(localized: "Retry"), size: .small) {
                     Task { await model.loadBranches(id) }
                 }
             }
@@ -82,15 +82,15 @@ struct BranchSwitcherView: View {
                 .foregroundStyle(TawnyColor.textSecondary)
                 .accessibilityHidden(true)
             TextField(
-                "Filter branches",
+                String(localized: "Filter branches"),
                 text: $model.branchSearchText,
-                prompt: Text("Filter branches…").foregroundStyle(TawnyColor.textTertiary)
+                prompt: Text(String(localized: "Filter branches…")).foregroundStyle(TawnyColor.textTertiary)
             )
             .textFieldStyle(.plain)
             .font(TawnyType.input.font)
             .foregroundStyle(TawnyColor.textPrimary)
             .focused(focus, equals: .branchSearch(id))
-            .accessibilityLabel("Filter branches")
+            .accessibilityLabel(String(localized: "Filter branches"))
             .accessibilityIdentifier("branch-search-field")
             .onKeyPress(.downArrow) {
                 model.moveFocus(by: 1)
@@ -130,8 +130,8 @@ struct BranchSwitcherView: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .help("Clear branch search")
-        .accessibilityLabel("Clear branch search")
+        .help(String(localized: "Clear branch search"))
+        .accessibilityLabel(String(localized: "Clear branch search"))
     }
 
     private func branchScrollList(id: UUID, branches: [Branch]) -> some View {
@@ -145,7 +145,7 @@ struct BranchSwitcherView: View {
                         branchItemRow(id: id, branch: branch, now: now)
                     }
                     if !remote.isEmpty {
-                        Text("Remote")
+                        Text(String(localized: "Remote"))
                             .font(TawnyType.section.font)
                             .foregroundStyle(TawnyColor.textSecondary)
                             .padding(.horizontal, TawnySpace.s8)
@@ -188,17 +188,17 @@ struct BranchSwitcherView: View {
     private func emptyBranches(id: UUID, hadAny: Bool) -> some View {
         if hadAny {
             VStack(spacing: TawnySpace.s6) {
-                Text("No branches match “\(model.branchSearchText)”")
+                Text(String(localized: "No branches match “\(String(describing: model.branchSearchText))”"))
                     .font(TawnyType.meta.font)
                     .foregroundStyle(TawnyColor.textSecondary)
-                TawnyButton("Clear Search", size: .small) {
+                TawnyButton(String(localized: "Clear Search"), size: .small) {
                     model.branchSearchText = ""
                     focus.wrappedValue = .branchSearch(id)
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 56)
         } else {
-            Text("No commits yet. Create a branch below to start one on your first commit.")
+            Text(String(localized: "No commits yet. Create a branch below to start one on your first commit."))
                 .font(TawnyType.meta.font)
                 .foregroundStyle(TawnyColor.textSecondary)
                 .padding(.vertical, TawnySpace.s6)
@@ -210,9 +210,9 @@ struct BranchSwitcherView: View {
     private func newBranchForm(id: UUID) -> some View {
         let source = OverviewPresentation.expandedBranchLabel(item.snapshot.status)
         let trimmed = model.newBranchName.trimmingCharacters(in: .whitespacesAndNewlines)
-        let loading = model.pending[id] == .action(.createBranch) ? "Creating branch…" : nil
+        let loading = model.pending[id] == .action(.createBranch) ? String(localized: "Creating branch…") : nil
         return VStack(alignment: .leading, spacing: TawnySpace.s8) {
-            Text("New branch from \(source)")
+            Text(String(localized: "New branch from \(String(describing: source))"))
                 .font(TawnyType.meta.font.weight(.medium))
                 .foregroundStyle(TawnyColor.textSecondary)
                 .lineLimit(1)
@@ -227,10 +227,10 @@ struct BranchSwitcherView: View {
                 .accessibilityIdentifier("new-branch-error")
             }
             HStack(spacing: TawnySpace.s6) {
-                TawnyButton("Cancel", kind: .secondary) { model.cancelNewBranch() }
+                TawnyButton(String(localized: "Cancel"), kind: .secondary) { model.cancelNewBranch() }
                     .accessibilityIdentifier("cancel-new-branch-button")
                 Spacer(minLength: 0)
-                TawnyButton("Create Branch", kind: .primary, loadingTitle: loading, loadingActivity: .switchBranch) {
+                TawnyButton(String(localized: "Create Branch"), kind: .primary, loadingTitle: loading, loadingActivity: .switchBranch) {
                     model.createBranch(id)
                 }
                 .disabled(trimmed.isEmpty || (!model.canStart(item) && loading == nil))
@@ -242,15 +242,15 @@ struct BranchSwitcherView: View {
     private func newBranchField(id: UUID) -> some View {
         let isFocused = focus.wrappedValue == .newBranchName(id)
         return TextField(
-            "Branch name",
+            String(localized: "Branch name"),
             text: $model.newBranchName,
-            prompt: Text("Branch name…").foregroundStyle(TawnyColor.textTertiary)
+            prompt: Text(String(localized: "Branch name…")).foregroundStyle(TawnyColor.textTertiary)
         )
         .textFieldStyle(.plain)
         .font(TawnyType.mono.font)
         .foregroundStyle(TawnyColor.textPrimary)
         .focused(focus, equals: .newBranchName(id))
-        .accessibilityLabel("Branch name")
+        .accessibilityLabel(String(localized: "Branch name"))
         .accessibilityIdentifier("new-branch-field")
         .onSubmit { model.createBranch(id) }
         .padding(.horizontal, TawnySpace.s8)
@@ -288,7 +288,7 @@ private struct NewBranchTrigger: View {
                 .foregroundStyle(TawnyColor.accentText)
                 .frame(width: 14)
                 .accessibilityHidden(true)
-            Text("New Branch…")
+            Text(String(localized: "New Branch…"))
                 .font(TawnyType.button.font)
                 .foregroundStyle(TawnyColor.textPrimary)
             Spacer(minLength: 0)
@@ -303,9 +303,9 @@ private struct NewBranchTrigger: View {
         .contentShape(Rectangle())
         .onTapGesture(perform: action)
         .trackingHover($isHovered)
-        .help("Create a new branch from here")
+        .help(String(localized: "Create a new branch from here"))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("New Branch…")
+        .accessibilityLabel(String(localized: "New Branch…"))
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(.default, action)
         .focusable()
@@ -332,19 +332,19 @@ struct SwitchFailureBanner: View {
     var body: some View {
         InlineFeedback(
             .error,
-            title: "Couldn’t switch to \(failure.target.name)",
+            title: String(localized: "Couldn’t switch to \(String(describing: failure.target.name))"),
             message: ErrorCopy.message(failure.error, action: .switchBranch),
             details: failure.error.technicalDetails
         ) {
             if canRetryDirectly {
-                TawnyButton("Retry", size: .small) { model.switchBranch(item.id, to: failure.target) }
+                TawnyButton(String(localized: "Retry"), size: .small) { model.switchBranch(item.id, to: failure.target) }
                     .disabled(!model.canStart(item))
             } else {
-                TawnyButton("Open in Terminal", systemImage: "terminal", kind: .plain, size: .small) {
+                TawnyButton(String(localized: "Open in Terminal"), systemImage: "terminal", kind: .plain, size: .small) {
                     model.open(item.id, in: .terminal)
                 }
             }
-            TawnyButton("Dismiss", kind: .plain, size: .small) {
+            TawnyButton(String(localized: "Dismiss"), kind: .plain, size: .small) {
                 model.dismissSwitchError(item.id)
             }
             .accessibilityIdentifier("dismiss-switch-error")

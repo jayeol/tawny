@@ -11,7 +11,7 @@ public enum GraphWindow {
     public static func make(model: GraphModel, store: RepositoryStore, settings: AppSettings? = nil) -> NSWindow {
         let controller = NSHostingController(rootView: GraphWindowView(model: model, store: store, settings: settings))
         let window = NSWindow(contentViewController: controller)
-        window.title = "\(model.repositoryName) — Graph"
+        window.title = String(localized: "\(String(describing: model.repositoryName)) — Graph")
         window.styleMask = [.titled, .closable, .resizable, .miniaturizable]
         window.minSize = minSize
         window.isReleasedWhenClosed = false

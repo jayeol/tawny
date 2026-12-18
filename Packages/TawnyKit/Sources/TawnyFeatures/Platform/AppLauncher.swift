@@ -126,9 +126,9 @@ public struct AppLauncher {
     public func fileTargets(preferring groupEditorID: String?) -> [OpenTarget] {
         let first = editor(preferring: groupEditorID)
         let editors = [first].compactMap(\.self) + installedEditors.filter { $0 != first }
-        return editors.map { OpenTarget(id: $0.bundleIdentifier, title: "Open in \($0.name)") } + [
-            OpenTarget(id: Self.defaultAppTarget, title: "Open with Default App"),
-            OpenTarget(id: Self.finderTarget, title: "Show in Finder"),
+        return editors.map { OpenTarget(id: $0.bundleIdentifier, title: String(localized: "Open in \(String(describing: $0.name))")) } + [
+            OpenTarget(id: Self.defaultAppTarget, title: String(localized: "Open with Default App")),
+            OpenTarget(id: Self.finderTarget, title: String(localized: "Show in Finder")),
         ]
     }
 

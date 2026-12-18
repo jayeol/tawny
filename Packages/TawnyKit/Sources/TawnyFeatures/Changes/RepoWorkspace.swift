@@ -132,7 +132,7 @@ struct WorkspaceHead: View {
     private var tabs: some View {
         let id = item.id
         return TawnySegmentedControl(
-            "\(item.repository.displayName) views",
+            String(localized: "\(String(describing: item.repository.displayName)) views"),
             selection: Binding(
                 get: { model.draft(id).tab },
                 set: { tab in
@@ -143,11 +143,11 @@ struct WorkspaceHead: View {
             segments: [
                 TawnySegment(
                     .changes,
-                    title: "Changes",
+                    title: String(localized: "Changes"),
                     systemImage: "pencil",
                     badge: item.snapshot.changedFileCount > 0 ? String(item.snapshot.changedFileCount) : nil
                 ),
-                TawnySegment(.history, title: "History", systemImage: "clock"),
+                TawnySegment(.history, title: String(localized: "History"), systemImage: "clock"),
             ]
         )
         .accessibilityIdentifier("repo-tabs")
@@ -194,7 +194,7 @@ struct WorkspaceTail: View {
             if listsFiles {
                 VStack(alignment: .leading, spacing: TawnySpace.s10) {
                     if changes.count > Workspace.fileLimit {
-                        Text("and \(OverviewPresentation.countLabel(changes.count - Workspace.fileLimit, "more file"))")
+                        Text(String(localized: "and \(String(describing: OverviewPresentation.countLabel(changes.count - Workspace.fileLimit, "more file")))"))
                             .font(TawnyType.meta.font)
                             .foregroundStyle(TawnyColor.textSecondary)
                             .padding(.top, TawnySpace.s4 - TawnySpace.s10)
@@ -253,7 +253,7 @@ private struct SelectAll: View {
         let selected = model.selectedChanges(item).count
         HStack(spacing: TawnySpace.s8) {
             Toggle(isOn: Binding(get: { selected == changes.count }, set: { model.setAllIncluded($0, in: id) })) {
-                Text("Include all files in commit")
+                Text(String(localized: "Include all files in commit"))
             }
             .toggleStyle(TawnyCheckboxStyle(isMixed: selected > 0 && selected < changes.count))
             .frame(width: 16)
@@ -267,7 +267,7 @@ private struct SelectAll: View {
 
     private func selectionText(selected: Int) -> String {
         let files = OverviewPresentation.countLabel(changes.count, "file")
-        return selected == changes.count ? files : "\(selected) of \(files) selected"
+        return selected == changes.count ? files : String(localized: "\(String(describing: selected)) of \(String(describing: files)) selected")
     }
 }
 
@@ -287,13 +287,13 @@ private struct FileLine: View {
                 additions: change.submodule == nil ? change.additions : nil,
                 deletions: change.submodule == nil ? change.deletions : nil,
                 note: change.submodule.map(Self.submoduleNote) ?? change.conflictNote
-                    ?? (change.isPartlyStaged ? "partly staged" : nil)
+                    ?? (change.isPartlyStaged ? String(localized: "partly staged") : nil)
             ),
             isIncluded: Binding(
                 get: { model.isIncluded(change, in: id) },
                 set: { model.setIncluded($0, change, in: id) }
             ),
-            openLabel: editor == nil ? "Show in Finder" : "Open",
+            openLabel: editor == nil ? String(localized: "Show in Finder") : String(localized: "Open"),
             onOpen: { model.openFile(id, change) },
             onDiscard: canDiscard ? { model.discard(id, change) } : nil,
             isSelected: model.isDiffOpen(id, change),
@@ -301,18 +301,18 @@ private struct FileLine: View {
         )
         .help(change.submodule.map(Self.submoduleHelp) ?? (change.isPartlyStaged ? Self.partlyStagedHelp : change.path))
         .contextMenu {
-            Button(editor.map { "Open in \($0.name)" } ?? "Open", systemImage: "arrow.up.right.square") {
+            Button(editor.map { String(localized: "Open in \(String(describing: $0.name))") } ?? String(localized: "Open"), systemImage: "arrow.up.right.square") {
                 model.openFile(id, change)
             }
-            Button(model.isDiffOpen(id, change) ? "Hide Diff" : "Show Diff", systemImage: "text.alignleft") {
+            Button(model.isDiffOpen(id, change) ? String(localized: "Hide Diff") : String(localized: "Show Diff"), systemImage: "text.alignleft") {
                 model.toggleDiff(id, change)
             }
             ConflictMenuItems(model: model, id: id, change: change)
-            Button("Reveal in Finder", systemImage: "folder") { model.revealFile(id, change) }
-            Button("Copy Path", systemImage: "doc.on.doc") { model.copyFilePath(id, change) }
+            Button(String(localized: "Reveal in Finder"), systemImage: "folder") { model.revealFile(id, change) }
+            Button(String(localized: "Copy Path"), systemImage: "doc.on.doc") { model.copyFilePath(id, change) }
             if canDiscard {
                 Divider()
-                Button("Discard Changes…", systemImage: "arrow.uturn.backward", role: .destructive) {
+                Button(String(localized: "Discard Changes…"), systemImage: "arrow.uturn.backward", role: .destructive) {
                     model.discard(id, change)
                 }
             }
@@ -321,7 +321,7 @@ private struct FileLine: View {
     }
 
     /// Some of the file is staged and some isn't. Tawny has no staging step, so the commit takes all of it.
-    static let partlyStagedHelp = "Partly staged: Tawny commits the whole file."
+    static let partlyStagedHelp = String(localized: "Partly staged: Tawny commits the whole file.")
 
     /// Short, so the path keeps its room; the tooltip says what changed.
     static func submoduleNote(_: SubmoduleChange) -> String {
@@ -330,8 +330,8 @@ private struct FileLine: View {
 
     static func submoduleHelp(_ submodule: SubmoduleChange) -> String {
         submodule.commitChanged
-            ? "This submodule points at a new commit. Committing records it here."
-            : "This submodule has changes of its own. Commit them inside the submodule."
+            ? String(localized: "This submodule points at a new commit. Committing records it here.")
+            : String(localized: "This submodule has changes of its own. Commit them inside the submodule.")
     }
 }
 
@@ -345,7 +345,7 @@ private struct UnreachableRemoteNotice: View {
     var body: some View {
         let copy = OverviewPresentation.errorCopy(.failed(action: .fetch, error: error), item: item)
         InlineFeedback(.warning, title: copy?.title, message: copy?.message, details: error.technicalDetails) {
-            TawnyButton("Fetch Again", size: .small) { model.fetch(item.id) }
+            TawnyButton(String(localized: "Fetch Again"), size: .small) { model.fetch(item.id) }
                 .disabled(!model.canStart(item))
         }
         .accessibilityIdentifier("unreachable-remote")

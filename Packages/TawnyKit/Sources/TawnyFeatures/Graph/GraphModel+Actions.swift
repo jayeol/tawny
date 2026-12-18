@@ -56,10 +56,10 @@ public extension GraphModel {
             return .hidden
         }
         if let operation = store.items.first(where: { $0.id == repositoryID })?.snapshot.status?.operationInProgress {
-            return .unavailable(reason: "Finish the \(operation.rawValue) in progress before reverting.")
+            return .unavailable(reason: String(localized: "Finish the \(String(describing: operation.rawValue)) in progress before reverting."))
         }
         if isCurrentRepoDirty {
-            return .unavailable(reason: "Commit or stash your changes before reverting.")
+            return .unavailable(reason: String(localized: "Commit or stash your changes before reverting."))
         }
         return .available
     }
@@ -263,7 +263,7 @@ public extension GraphModel {
         guard let hash = selectedHash else { return }
         let short = detailState.detail?.shortHash ?? String(hash.prefix(7))
         copyToPasteboard(hash)
-        showStatus("Copied \(short)")
+        showStatus(String(localized: "Copied \(String(describing: short))"))
     }
 
     func openSelectedOnWeb() {
@@ -281,7 +281,7 @@ public extension GraphModel {
             defer { isReverting = false }
             do throws(GitError) {
                 let newHash = try await store.revert(repositoryID, hash: detail.hash)
-                showStatus("Reverted \(detail.shortHash)")
+                showStatus(String(localized: "Reverted \(String(describing: detail.shortHash))"))
                 await load(selecting: newHash)
             } catch {
                 revertError = error
@@ -301,10 +301,10 @@ public extension GraphModel {
         if let refs = refsByCommit[commit.hash], !refs.isEmpty {
             let names = refs.map(\.name)
             let joined = names.count == 1 ? names[0] : names.dropLast().joined(separator: ", ") + " and " + (names.last ?? "")
-            parts.append("branches \(joined)")
+            parts.append(String(localized: "branches \(String(describing: joined))"))
         }
         if commit.isMerge {
-            parts.append("merge commit")
+            parts.append(String(localized: "merge commit"))
         }
         return parts.joined(separator: ", ")
     }

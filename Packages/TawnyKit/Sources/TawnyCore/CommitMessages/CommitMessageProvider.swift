@@ -18,9 +18,9 @@ public enum CommitMessageProviderKind: String, Sendable, CaseIterable, Codable {
 
     public var title: String {
         switch self {
-        case .onDevice: "On This Mac"
+        case .onDevice: String(localized: "On This Mac")
         case .claude: "Claude"
-        case .off: "Off"
+        case .off: String(localized: "Off")
         }
     }
 }

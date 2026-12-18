@@ -23,11 +23,11 @@ struct OverviewList: View {
         } else if !model.hasRepositories {
             EmptyState(
                 symbol: nil,
-                title: "No repositories yet",
-                message: "Add a repository or scan a folder to get started."
+                title: String(localized: "No repositories yet"),
+                message: String(localized: "Add a repository or scan a folder to get started.")
             ) {
-                TawnyButton("Scan Folder…", action: model.scanFolder)
-                TawnyButton("Add Repository…", systemImage: "plus", kind: .primary, action: model.addRepository)
+                TawnyButton(String(localized: "Scan Folder…"), action: model.scanFolder)
+                TawnyButton(String(localized: "Add Repository…"), systemImage: "plus", kind: .primary, action: model.addRepository)
             }
         } else if model.visibleItems.isEmpty {
             noMatches
@@ -36,7 +36,7 @@ struct OverviewList: View {
             // repository's file rows can sit flush.
             LazyVStack(spacing: 0) {
                 if model.allClean, model.filter == .all, model.searchText.isEmpty {
-                    InlineFeedback(.success, message: "All repositories are up to date.", compact: true)
+                    InlineFeedback(.success, message: String(localized: "All repositories are up to date."), compact: true)
                         .padding(.top, TawnySpace.s2)
                         .padding(.bottom, TawnySpace.s6 + itemSpacing)
                 }
@@ -56,23 +56,23 @@ struct OverviewList: View {
             let within = model.filter == .all ? "." : " within \(model.filter.title)."
             EmptyState(
                 symbol: "magnifyingglass",
-                title: "No repositories match “\(model.searchText)”",
-                message: "Search checks repository and branch names\(within)"
+                title: String(localized: "No repositories match “\(String(describing: model.searchText))”"),
+                message: String(localized: "Search checks repository and branch names\(String(describing: within))")
             ) {
-                TawnyButton("Clear Search") {
+                TawnyButton(String(localized: "Clear Search")) {
                     model.searchText = ""
                     focus.wrappedValue = .search
                 }
             }
         } else {
             let (title, message) = switch model.filter {
-            case .changed: ("No uncommitted changes", "Every working tree is clean.")
-            case .needsPush: ("Nothing to push", "No local commits are waiting for a remote.")
-            case .needsPull: ("Nothing to pull", "You’re up to date with every remote.")
-            case .all: ("No repositories", "")
+            case .changed: (String(localized: "No uncommitted changes"), String(localized: "Every working tree is clean."))
+            case .needsPush: (String(localized: "Nothing to push"), String(localized: "No local commits are waiting for a remote."))
+            case .needsPull: (String(localized: "Nothing to pull"), String(localized: "You’re up to date with every remote."))
+            case .all: (String(localized: "No repositories"), "")
             }
             EmptyState(symbol: "checkmark.circle", symbolColor: TawnyColor.success, title: title, message: message) {
-                TawnyButton("Show All") { model.filter = .all }
+                TawnyButton(String(localized: "Show All")) { model.filter = .all }
             }
         }
     }
@@ -105,7 +105,7 @@ private struct OverviewSection: View {
         } else if !model.groups.isEmpty {
             // Ungrouped rows get a plain heading, or they'd read as part of the group above.
             HStack(spacing: TawnySpace.s4) {
-                Text("Other")
+                Text(String(localized: "Other"))
                     .tawnyText(TawnyType.section)
                     .foregroundStyle(TawnyColor.textSecondary)
                 Text("\(section.items.count)")
@@ -212,22 +212,22 @@ private struct RowActions: ViewModifier {
     func body(content: Content) -> some View {
         let menu = RepoMenuState(item: item, problem: model.problem(for: item))
         content
-            .accessibilityAction(named: "Fetch") {
+            .accessibilityAction(named: String(localized: "Fetch")) {
                 if menu.canFetch {
                     model.fetch(item.id)
                 }
             }
-            .accessibilityAction(named: "Pull") {
+            .accessibilityAction(named: String(localized: "Pull")) {
                 if menu.canPull {
                     model.pull(item.id)
                 }
             }
-            .accessibilityAction(named: "Push") {
+            .accessibilityAction(named: String(localized: "Push")) {
                 if menu.canPush {
                     model.push(item.id)
                 }
             }
-            .accessibilityAction(named: item.repository.isPinned ? "Unpin" : "Pin to Top") {
+            .accessibilityAction(named: item.repository.isPinned ? String(localized: "Unpin") : String(localized: "Pin to Top")) {
                 model.setPinned(item.id, !item.repository.isPinned)
             }
     }
@@ -268,14 +268,14 @@ private struct RepoContextMenu: View {
     var body: some View {
         let menu = RepoMenuState(item: item, problem: model.problem(for: item))
         let id = item.id
-        Button("Fetch", systemImage: "arrow.clockwise") { model.fetch(id) }
+        Button(String(localized: "Fetch"), systemImage: "arrow.clockwise") { model.fetch(id) }
             .disabled(!menu.canFetch)
-        Button(item.snapshot.behind > 0 ? "Pull \(item.snapshot.behind)" : "Pull", systemImage: "arrow.down") { model.pull(id) }
+        Button(item.snapshot.behind > 0 ? String(localized: "Pull \(String(describing: item.snapshot.behind))") : String(localized: "Pull"), systemImage: "arrow.down") { model.pull(id) }
             .disabled(!menu.canPull)
-        Button(item.snapshot.ahead > 0 ? "Push \(item.snapshot.ahead)" : "Push", systemImage: "arrow.up") { model.push(id) }
+        Button(item.snapshot.ahead > 0 ? String(localized: "Push \(String(describing: item.snapshot.ahead))") : String(localized: "Push"), systemImage: "arrow.up") { model.push(id) }
             .disabled(!menu.canPush)
         Divider()
-        Button("Open Full Graph", systemImage: "point.3.filled.connected.trianglepath.dotted") {
+        Button(String(localized: "Open Full Graph"), systemImage: "point.3.filled.connected.trianglepath.dotted") {
             model.openGraph(id)
         }
         .disabled(menu.isUnavailable)
@@ -283,20 +283,20 @@ private struct RepoContextMenu: View {
             Button(action.title, systemImage: action.systemImage) { model.performPullRequestAction(id) }
         }
         if model.canUseSSH(id) {
-            Button("Use SSH for Pushing and Pulling…", systemImage: "key") { model.openSSHSetup(id) }
+            Button(String(localized: "Use SSH for Pushing and Pulling…"), systemImage: "key") { model.openSSHSetup(id) }
         }
         Divider()
         ForEach(model.launcher.openInApps(preferring: model.store?.editorID(for: item.id))) { app in
-            Button("Open in \(app.name)", systemImage: app.systemImage) { model.open(id, in: app) }
+            Button(String(localized: "Open in \(String(describing: app.name))"), systemImage: app.systemImage) { model.open(id, in: app) }
                 .disabled(menu.isUnavailable)
         }
-        Button("Reveal in Finder", systemImage: "folder") { model.reveal(id) }
+        Button(String(localized: "Reveal in Finder"), systemImage: "folder") { model.reveal(id) }
             .disabled(menu.isUnavailable)
-        Button("Copy Path", systemImage: "doc.on.doc") { model.copyPath(id) }
+        Button(String(localized: "Copy Path"), systemImage: "doc.on.doc") { model.copyPath(id) }
         Divider()
         PinButton(model: model, item: item)
         MoveToGroupMenu(model: model, item: item)
-        Button("Remove from Tawny…", systemImage: "trash", role: .destructive) { model.remove(id) }
+        Button(String(localized: "Remove from Tawny…"), systemImage: "trash", role: .destructive) { model.remove(id) }
     }
 }
 
@@ -307,7 +307,7 @@ struct PinButton: View {
 
     var body: some View {
         let isPinned = item.repository.isPinned
-        Button(isPinned ? "Unpin" : "Pin to Top", systemImage: isPinned ? "pin.slash" : "pin") {
+        Button(isPinned ? String(localized: "Unpin") : String(localized: "Pin to Top"), systemImage: isPinned ? "pin.slash" : "pin") {
             model.setPinned(item.id, !isPinned)
         }
     }
@@ -321,7 +321,7 @@ struct MoveToGroupMenu: View {
     var body: some View {
         if !model.groups.isEmpty {
             let current = item.repository.groupID
-            Menu("Move to Group", systemImage: "folder") {
+            Menu(String(localized: "Move to Group"), systemImage: "folder") {
                 ForEach(model.groups) { group in
                     Toggle(group.name, isOn: Binding(
                         get: { current == group.id },
@@ -333,7 +333,7 @@ struct MoveToGroupMenu: View {
                     ))
                 }
                 Divider()
-                Button("Remove from Group") { model.move(item.id, toGroup: nil) }
+                Button(String(localized: "Remove from Group")) { model.move(item.id, toGroup: nil) }
                     .disabled(current == nil)
             }
         }
@@ -390,9 +390,9 @@ private struct GitMissingState: View {
     var body: some View {
         InlineFeedback(
             .error,
-            title: "Git isn’t available",
-            message: "Tawny needs Git to read your repositories. Install the Command Line Tools with "
-                + "`xcode-select --install`, then reopen Tawny."
+            title: String(localized: "Git isn’t available"),
+            message: String(localized: "Tawny needs Git to read your repositories. Install the Command Line Tools with ")
+                + String(localized: "`xcode-select --install`, then reopen Tawny.")
         )
         .padding(TawnySpace.s14)
     }

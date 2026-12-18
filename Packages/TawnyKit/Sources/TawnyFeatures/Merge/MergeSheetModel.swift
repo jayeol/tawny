@@ -119,32 +119,32 @@ public enum MergePresentation {
 
     /// The menu item: `Merge “feature/login” into main…`.
     public static func menuTitle(_ branch: String, into current: String?) -> String {
-        "Merge “\(branch)” into \(current ?? "HEAD")…"
+        String(localized: "Merge “\(String(describing: branch))” into \(String(describing: current ?? "HEAD"))…")
     }
 
     /// The sheet's title, without the ellipsis.
     public static func title(_ branch: String, into current: String?) -> String {
-        "Merge “\(branch)” into \(current ?? "HEAD")"
+        String(localized: "Merge “\(String(describing: branch))” into \(String(describing: current ?? "HEAD"))")
     }
 
     /// "3 commits from feature/login · main has 1 it doesn’t", or "… · main can fast-forward".
     public static func summary(_ preview: MergePreview) -> String {
         let current = preview.currentBranch ?? "HEAD"
         if preview.isUpToDate {
-            return "\(current) already has every commit from \(preview.source.name)."
+            return String(localized: "\(String(describing: current)) already has every commit from \(String(describing: preview.source.name)).")
         }
         let incoming = OverviewPresentation.countLabel(preview.incomingCount, "commit")
         let other = preview.currentOnlyCount == 0
-            ? "\(current) can fast-forward"
-            : "\(current) has \(preview.currentOnlyCount) it doesn’t"
-        return "\(incoming) from \(preview.source.name) · \(other)"
+            ? String(localized: "\(String(describing: current)) can fast-forward")
+            : String(localized: "\(String(describing: current)) has \(String(describing: preview.currentOnlyCount)) it doesn’t")
+        return String(localized: "\(String(describing: incoming)) from \(String(describing: preview.source.name)) · \(String(describing: other))")
     }
 
     public static func modeTitle(_ mode: MergeMode) -> String {
         switch mode {
-        case .fastForwardWhenPossible: "Fast-forward when possible"
-        case .mergeCommit: "Create a merge commit"
-        case .fastForwardOnly: "Fast-forward only"
+        case .fastForwardWhenPossible: String(localized: "Fast-forward when possible")
+        case .mergeCommit: String(localized: "Create a merge commit")
+        case .fastForwardOnly: String(localized: "Fast-forward only")
         }
     }
 
@@ -157,20 +157,20 @@ public enum MergePresentation {
         switch mode {
         case .fastForwardWhenPossible:
             return preview.canFastForward
-                ? "Moves \(current) to \(preview.source.name). No merge commit."
-                : "Both have new commits, so this creates a merge commit."
+                ? String(localized: "Moves \(String(describing: current)) to \(String(describing: preview.source.name)). No merge commit.")
+                : String(localized: "Both have new commits, so this creates a merge commit.")
         case .mergeCommit:
-            return "Records the merge as a commit, even when \(current) could fast-forward."
+            return String(localized: "Records the merge as a commit, even when \(String(describing: current)) could fast-forward.")
         case .fastForwardOnly:
-            return "Moves \(current) to \(preview.source.name). No merge commit."
+            return String(localized: "Moves \(String(describing: current)) to \(String(describing: preview.source.name)). No merge commit.")
         }
     }
 
     static func unavailableReason(_ mode: MergeMode, _ preview: MergePreview) -> String? {
         guard mode == .fastForwardOnly, !preview.isUpToDate, !preview.canFastForward else { return nil }
         let current = preview.currentBranch ?? "HEAD"
-        return "Not possible: \(current) has \(OverviewPresentation.countLabel(preview.currentOnlyCount, "commit")) "
-            + "\(preview.source.name) doesn’t."
+        return String(localized: "Not possible: \(String(describing: current)) has \(String(describing: OverviewPresentation.countLabel(preview.currentOnlyCount, "commit"))) ")
+            + String(localized: "\(String(describing: preview.source.name)) doesn’t.")
     }
 
     /// The footer after a merge: "Merged feature/login into main, a1b2c3d."
@@ -178,21 +178,21 @@ public enum MergePresentation {
         let current = preview.currentBranch ?? "HEAD"
         let branch = preview.source.name
         let done = switch result.kind {
-        case .merged: "Merged \(branch) into \(current), \(result.shortHead)."
-        case .fastForwarded: "Fast-forwarded \(current) to \(branch)."
-        case .upToDate: "\(current) already has every commit from \(branch)."
+        case .merged: String(localized: "Merged \(String(describing: branch)) into \(String(describing: current)), \(String(describing: result.shortHead)).")
+        case .fastForwarded: String(localized: "Fast-forwarded \(String(describing: current)) to \(String(describing: branch)).")
+        case .upToDate: String(localized: "\(String(describing: current)) already has every commit from \(String(describing: branch)).")
         }
         switch result.stash {
         case .none, .restored:
             return done
         case .conflicted:
-            return done + " Your stashed changes conflicted with it and are still in the stash."
+            return done + String(localized: " Your stashed changes conflicted with it and are still in the stash.")
         }
     }
 
     /// The footer when a merge stopped on conflicts: short, as the footer is one line. Changes says the rest.
     public static func conflictMessage(paths: [String], stashed: Bool) -> String {
-        let files = paths.isEmpty ? "" : " in \(OverviewPresentation.countLabel(paths.count, "file"))"
-        return stashed ? "Conflicts\(files). Your changes are in the stash." : "The merge stopped with conflicts\(files)."
+        let files = paths.isEmpty ? "" : String(localized: " in \(String(describing: OverviewPresentation.countLabel(paths.count, "file")))")
+        return stashed ? String(localized: "Conflicts\(String(describing: files)). Your changes are in the stash.") : String(localized: "The merge stopped with conflicts\(String(describing: files)).")
     }
 }

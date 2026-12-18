@@ -71,7 +71,7 @@ public struct DiffPanelView: View {
         case .loading:
             DelayedSpinner()
         case let .failed(message):
-            DiffNotice(systemImage: "exclamationmark.triangle", title: "Couldn’t show the diff", detail: message)
+            DiffNotice(systemImage: "exclamationmark.triangle", title: String(localized: "Couldn’t show the diff"), detail: message)
         case let .loaded(diff):
             if let notice = DiffPresentation.notice(diff, change) {
                 DiffNotice(
@@ -100,7 +100,7 @@ public struct DiffPanelView: View {
 
 /// A diff usually loads in a few milliseconds: the spinner only shows if it doesn't.
 struct DelayedSpinner: View {
-    var label = "Loading the diff"
+    var label = String(localized: "Loading the diff")
     @State private var isVisible = false
 
     var body: some View {

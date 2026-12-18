@@ -43,7 +43,7 @@ enum DiffPresentation {
 
     /// Over a conflict's columns: the current branch's version on the left, the merged branch's on the right.
     static func conflictTitles(_ sides: ConflictSides) -> (left: String, right: String) {
-        ("Ours · \(sides.ours)", "Theirs · \(sides.theirs)")
+        (String(localized: "Ours · \(String(describing: sides.ours))"), String(localized: "Theirs · \(String(describing: sides.theirs))"))
     }
 
     /// `nil` when there are lines to show.
@@ -52,18 +52,18 @@ enum DiffPresentation {
         case let .text(hunks):
             hunks.isEmpty ? noLines(diff) : nil
         case let .binary(oldSize, newSize):
-            Notice(systemImage: "doc.richtext", title: "Binary file", detail: sizes(oldSize, newSize), offersOpen: newSize != nil)
+            Notice(systemImage: "doc.richtext", title: String(localized: "Binary file"), detail: sizes(oldSize, newSize), offersOpen: newSize != nil)
         case .tooLarge:
             Notice(
                 systemImage: "text.alignleft",
-                title: "This diff is too large to show here",
-                detail: lineCount(change).map { "\($0) changed." } ?? "Open the file to see what changed.",
+                title: String(localized: "This diff is too large to show here"),
+                detail: lineCount(change).map { "\($0) changed." } ?? String(localized: "Open the file to see what changed."),
                 offersOpen: change.kind != .deleted
             )
         case .conflicted:
             conflictNotice(change)
         case let .submodule(oldCommit, newCommit, isDirty):
-            Notice(systemImage: "shippingbox", title: "Submodule", detail: submodule(oldCommit, newCommit, isDirty))
+            Notice(systemImage: "shippingbox", title: String(localized: "Submodule"), detail: submodule(oldCommit, newCommit, isDirty))
         }
     }
 
@@ -73,28 +73,28 @@ enum DiffPresentation {
         case .deletedByUs?, .addedByThem?:
             Notice(
                 systemImage: "exclamationmark.triangle",
-                title: "Deleted on the current branch, changed on the other",
-                detail: "Keep Theirs to keep the file, or Keep Ours to delete it.",
+                title: String(localized: "Deleted on the current branch, changed on the other"),
+                detail: String(localized: "Keep Theirs to keep the file, or Keep Ours to delete it."),
                 offersOpen: true
             )
         case .deletedByThem?, .addedByUs?:
             Notice(
                 systemImage: "exclamationmark.triangle",
-                title: "Deleted on the merged branch, changed on this one",
-                detail: "Keep Ours to keep the file, or Keep Theirs to delete it.",
+                title: String(localized: "Deleted on the merged branch, changed on this one"),
+                detail: String(localized: "Keep Ours to keep the file, or Keep Theirs to delete it."),
                 offersOpen: true
             )
         case .bothDeleted?:
             Notice(
                 systemImage: "exclamationmark.triangle",
-                title: "Deleted on both sides",
-                detail: "Mark it resolved to delete it."
+                title: String(localized: "Deleted on both sides"),
+                detail: String(localized: "Mark it resolved to delete it.")
             )
         default:
             Notice(
                 systemImage: "exclamationmark.triangle",
-                title: "Resolve the conflict in your editor",
-                detail: "Then come back to commit it.",
+                title: String(localized: "Resolve the conflict in your editor"),
+                detail: String(localized: "Then come back to commit it."),
                 offersOpen: true
             )
         }
@@ -103,19 +103,19 @@ enum DiffPresentation {
     private static func noLines(_ diff: FileDiff) -> Notice {
         if diff.modeChanged, let old = diff.oldMode, let new = diff.newMode {
             let executable = { (mode: String) in mode == "100755" }
-            let change = executable(new) ? "Now executable" : executable(old) ? "No longer executable" : "Changed"
-            return Notice(systemImage: "lock.open", title: "Only the file mode changed", detail: "\(change) (\(old) → \(new))")
+            let change = executable(new) ? String(localized: "Now executable") : executable(old) ? String(localized: "No longer executable") : String(localized: "Changed")
+            return Notice(systemImage: "lock.open", title: String(localized: "Only the file mode changed"), detail: "\(change) (\(old) → \(new))")
         }
         if diff.isNew {
-            return Notice(systemImage: "doc", title: "Empty file", detail: "It has no lines yet.")
+            return Notice(systemImage: "doc", title: String(localized: "Empty file"), detail: String(localized: "It has no lines yet."))
         }
         if diff.isDeleted {
-            return Notice(systemImage: "doc", title: "Empty file deleted")
+            return Notice(systemImage: "doc", title: String(localized: "Empty file deleted"))
         }
         return Notice(
             systemImage: "doc",
-            title: "No changes to show",
-            detail: "The file’s content is the same as in the last commit."
+            title: String(localized: "No changes to show"),
+            detail: String(localized: "The file’s content is the same as in the last commit.")
         )
     }
 
@@ -123,8 +123,8 @@ enum DiffPresentation {
         let format = { (bytes: Int) in ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file) }
         return switch (old, new) {
         case let (old?, new?): "\(format(old)) → \(format(new))"
-        case let (nil, new?): "New, \(format(new))"
-        case let (old?, nil): "Deleted, was \(format(old))"
+        case let (nil, new?): String(localized: "New, \(String(describing: format(new)))")
+        case let (old?, nil): String(localized: "Deleted, was \(String(describing: format(old)))")
         case (nil, nil): nil
         }
     }
@@ -139,13 +139,13 @@ enum DiffPresentation {
         let short = { (hash: String) in String(hash.prefix(7)) }
         var parts: [String] = []
         if let old, let new, old != new {
-            parts.append("Commit \(short(old)) → \(short(new))")
+            parts.append(String(localized: "Commit \(String(describing: short(old))) → \(String(describing: short(new)))"))
         } else if let new, old == nil {
-            parts.append("Added at commit \(short(new))")
+            parts.append(String(localized: "Added at commit \(String(describing: short(new)))"))
         }
         if isDirty {
-            parts.append("Its own files changed too: commit those inside the submodule.")
+            parts.append(String(localized: "Its own files changed too: commit those inside the submodule."))
         }
-        return parts.isEmpty ? "Points at the same commit." : parts.joined(separator: "\n")
+        return parts.isEmpty ? String(localized: "Points at the same commit.") : parts.joined(separator: "\n")
     }
 }

@@ -202,7 +202,7 @@ public extension PopoverModel {
                     closeStash()
                 }
                 await loadStashes(id)
-                showFooter("Popped “\(stash.message)”.", isSuccess: true)
+                showFooter(String(localized: "Popped “\(String(describing: stash.message))”."), isSuccess: true)
             } catch {
                 guard error.kind != .cancelled else { return }
                 await loadStashes(id)
@@ -211,7 +211,7 @@ public extension PopoverModel {
                     if isStashOpen(id, stash.hash) {
                         closeStash()
                     }
-                    showFooter("Popping the stash stopped with conflicts. The stash was kept in place.", isSuccess: false)
+                    showFooter(String(localized: "Popping the stash stopped with conflicts. The stash was kept in place."), isSuccess: false)
                 }
             }
         }
@@ -227,7 +227,7 @@ public extension PopoverModel {
             do throws(GitError) {
                 try await store.applyStash(id, ref: stash.ref)
                 await loadStashes(id)
-                showFooter("Applied “\(stash.message)”.", isSuccess: true)
+                showFooter(String(localized: "Applied “\(String(describing: stash.message))”."), isSuccess: true)
             } catch {
                 guard error.kind != .cancelled else { return }
                 await loadStashes(id)
@@ -251,7 +251,7 @@ public extension PopoverModel {
                     closeStash()
                 }
                 await loadStashes(id)
-                showFooter("Dropped “\(stash.message)”.", isSuccess: true)
+                showFooter(String(localized: "Dropped “\(String(describing: stash.message))”."), isSuccess: true)
             } catch {
                 guard error.kind != .cancelled else { return }
                 await loadStashes(id)
@@ -306,13 +306,13 @@ public enum StashPresentation {
                 rows: rows
             )
         case .binary:
-            return StashDiffFileModel(path: file.path, oldPath: file.oldPath, status: status, notice: "Binary file")
+            return StashDiffFileModel(path: file.path, oldPath: file.oldPath, status: status, notice: String(localized: "Binary file"))
         case .tooLarge:
             return StashDiffFileModel(
                 path: file.path,
                 oldPath: file.oldPath,
                 status: status,
-                notice: "This file’s diff is too large to show here."
+                notice: String(localized: "This file’s diff is too large to show here.")
             )
         case let .submodule(oldCommit, newCommit, _):
             return StashDiffFileModel(
@@ -322,7 +322,7 @@ public enum StashPresentation {
                 notice: submoduleSummary(old: oldCommit, new: newCommit)
             )
         case .conflicted:
-            return StashDiffFileModel(path: file.path, oldPath: file.oldPath, status: .conflicted, notice: "Conflicted file")
+            return StashDiffFileModel(path: file.path, oldPath: file.oldPath, status: .conflicted, notice: String(localized: "Conflicted file"))
         }
     }
 
@@ -341,10 +341,10 @@ public enum StashPresentation {
 
     private static func submoduleSummary(old: String?, new: String?) -> String {
         switch (old, new) {
-        case let (old?, new?): "Submodule commit \(old.prefix(7)) → \(new.prefix(7))"
-        case let (nil, new?): "Submodule added at \(new.prefix(7))"
-        case let (old?, nil): "Submodule removed (was \(old.prefix(7)))"
-        case (nil, nil): "Submodule changed"
+        case let (old?, new?): String(localized: "Submodule commit \(String(describing: old.prefix(7))) → \(String(describing: new.prefix(7)))")
+        case let (nil, new?): String(localized: "Submodule added at \(String(describing: new.prefix(7)))")
+        case let (old?, nil): String(localized: "Submodule removed (was \(String(describing: old.prefix(7))))")
+        case (nil, nil): String(localized: "Submodule changed")
         }
     }
 }

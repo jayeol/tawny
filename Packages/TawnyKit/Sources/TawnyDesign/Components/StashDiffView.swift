@@ -38,7 +38,7 @@ public struct StashHeader: View {
                 .foregroundStyle(TawnyColor.textSecondary)
                 .accessibilityHidden(true)
             HStack(spacing: TawnySpace.s4) {
-                Text("Stash")
+                Text(String(localized: "Stash"))
                     .font(TawnyType.repoName.font)
                     .foregroundStyle(TawnyColor.textPrimary)
                 Text(ref)
@@ -46,20 +46,20 @@ public struct StashHeader: View {
                     .foregroundStyle(TawnyColor.textSecondary)
             }
             Spacer(minLength: TawnySpace.s6)
-            TawnyButton("Pop", size: .small, action: onPop)
+            TawnyButton(String(localized: "Pop"), size: .small, action: onPop)
                 .disabled(isDisabled)
                 .accessibilityIdentifier("stash-panel-pop")
-            TawnyButton("Apply", kind: .plain, size: .small, action: onApply)
+            TawnyButton(String(localized: "Apply"), kind: .plain, size: .small, action: onApply)
                 .disabled(isDisabled)
                 .accessibilityIdentifier("stash-panel-apply")
-            TawnyButton("Drop…", kind: .danger, size: .small, action: onDrop)
+            TawnyButton(String(localized: "Drop…"), kind: .danger, size: .small, action: onDrop)
                 .disabled(isDisabled)
                 .accessibilityIdentifier("stash-panel-drop")
             if let layout {
                 DiffLayoutButton(layout, action: onToggleLayout)
             }
-            TawnyButton(systemImage: "xmark", label: "Close", action: onClose)
-                .help("Close (Esc)")
+            TawnyButton(systemImage: "xmark", label: String(localized: "Close"), action: onClose)
+                .help(String(localized: "Close (Esc)"))
                 .accessibilityIdentifier("stash-panel-close")
         }
         .padding(.horizontal, TawnySpace.s12)
@@ -124,7 +124,7 @@ public struct StashDiffModel: Equatable, Sendable {
 
     var filesTitle: String {
         let count = files.count
-        return "\(count) \(count == 1 ? "file" : "files") changed"
+        return String(localized: "count.filesChanged", defaultValue: "\(count) \(count == 1 ? "file" : "files") changed")
     }
 }
 
@@ -152,7 +152,7 @@ public struct StashDiffView: View {
                             .accessibilityIdentifier("stash-message")
                         HStack(spacing: TawnySpace.s6) {
                             if let branch = model.branch {
-                                Text("On \(branch)")
+                                Text(String(localized: "On \(String(describing: branch))"))
                                     .font(TawnyType.mono.font)
                                 Text("·").accessibilityHidden(true)
                             }
@@ -165,8 +165,8 @@ public struct StashDiffView: View {
                         if model.untrackedOmitted {
                             InlineFeedback(
                                 .info,
-                                message: "Git 2.32 or newer is needed to include untracked files in a stash diff. "
-                                    + "Showing tracked files only.",
+                                message: String(localized: "Git 2.32 or newer is needed to include untracked files in a stash diff. ")
+                                    + String(localized: "Showing tracked files only."),
                                 compact: true
                             )
                             .padding(.top, TawnySpace.s4)
@@ -195,7 +195,7 @@ public struct StashDiffView: View {
                 }
                 .padding(.bottom, TawnySpace.s12)
                 .accessibilityElement(children: .contain)
-                .accessibilityLabel("Stash diff")
+                .accessibilityLabel(String(localized: "Stash diff"))
             }
             .startsAtTop()
         }

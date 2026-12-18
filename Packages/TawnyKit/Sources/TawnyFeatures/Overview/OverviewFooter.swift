@@ -33,9 +33,9 @@ struct OverviewFooter: View {
         let count = OverviewPresentation.countLabel(model.items.count, "repository", plural: "repositories")
         var leading = ""
         if model.isLoading {
-            leading = "Checking \(count)…"
+            leading = String(localized: "Checking \(String(describing: count))…")
         } else if model.store?.isRefreshingAll == true {
-            leading = "Refreshing…"
+            leading = String(localized: "Refreshing…")
         } else if let message = model.footerMessage {
             leading = message.text
         } else if let store = model.store {
@@ -47,10 +47,10 @@ struct OverviewFooter: View {
     @ViewBuilder private var leading: some View {
         if model.isLoading {
             TawnySpinner()
-            Text("Checking \(OverviewPresentation.countLabel(model.items.count, "repository", plural: "repositories"))…")
+            Text(String(localized: "Checking \(String(describing: OverviewPresentation.countLabel(model.items.count, "repository", plural: "repositories")))…"))
         } else if model.store?.isRefreshingAll == true {
             TawnySpinner(.fetch) // Refresh all re-reads statuses, then fetches
-            Text("Refreshing…")
+            Text(String(localized: "Refreshing…"))
         } else if let message = model.footerMessage {
             if message.isSuccess {
                 Image(systemName: "checkmark.circle")
@@ -80,13 +80,13 @@ struct OverviewFooter: View {
 
     private func updatedLine(_ store: RepositoryStore, now: Date) -> String {
         let lastUpdate = store.items.compactMap(\.snapshot.lastRefreshed).max()
-        return OverviewPresentation.updatedText(lastUpdate, now: now).map { "Updated \($0)" } ?? ""
+        return OverviewPresentation.updatedText(lastUpdate, now: now).map { String(localized: "Updated \(String(describing: $0))") } ?? ""
     }
 
     private func statusLine(_ store: RepositoryStore, now: Date) -> String {
         let autoFetch = OverviewPresentation.autoFetchText(store)
         let lastUpdate = store.items.compactMap(\.snapshot.lastRefreshed).max()
         guard let updated = OverviewPresentation.updatedText(lastUpdate, now: now) else { return autoFetch }
-        return "Updated \(updated) · \(autoFetch)"
+        return String(localized: "Updated \(String(describing: updated)) · \(String(describing: autoFetch))")
     }
 }

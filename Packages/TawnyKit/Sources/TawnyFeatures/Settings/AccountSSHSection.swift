@@ -64,34 +64,37 @@ struct AccountSSHSection: View {
         let repositoriesStep = SSHSteps.repositories(
             sshWorks: status?.isAuthenticated == true,
             https: https.count,
-            total: onHost.count
+            total: onHost.count,
+            includesHTTP: https.contains { item in
+                repositories?.trackedRemotes[item.id]?.url.lowercased().hasPrefix("http://") == true
+            }
         )
 
         VStack(alignment: .leading, spacing: TawnySpace.s8) {
             HStack {
-                SettingsSectionHeading("Git over SSH")
+                SettingsSectionHeading(String(localized: "Git over SSH"))
                 Spacer(minLength: 0)
                 Group {
                     if isChecking {
                         ProgressView().controlSize(.mini)
-                        Text("Checking…")
+                        Text(String(localized: "Checking…"))
                     } else if let checkedAt {
-                        Text("Checked \(checkedAt.formatted(date: .omitted, time: .standard))")
+                        Text(String(localized: "Checked \(String(describing: checkedAt.formatted(date: .omitted, time: .standard)))"))
                     }
                 }
                 .font(.caption)
                 .foregroundStyle(TawnyColor.textSecondary)
                 .accessibilityIdentifier("ssh-checked-\(id)")
-                Button("Check Again") { Task { await check() } }
+                Button(String(localized: "Check Again")) { Task { await check() } }
                     .controlSize(.small)
                     .disabled(isWorking || isChecking)
-                    .help("Asks \(account.hostname) again over SSH and re-reads the repositories’ remotes.")
+                    .help(String(localized: "Asks \(String(describing: account.hostname)) again over SSH and re-reads the repositories’ remotes."))
                     .accessibilityIdentifier("ssh-check-\(id)")
             }
 
             SSHStepRow(number: 1, step: hostKey, identifier: "ssh-step-host-key-\(id)") {
                 if status == .hostKeyUnknown {
-                    Button("Trust Host Key…") { sheet = .hostKey }
+                    Button(String(localized: "Trust Host Key…")) { sheet = .hostKey }
                         .disabled(isWorking)
                         .accessibilityIdentifier("ssh-trust-\(id)")
                 }
@@ -150,22 +153,22 @@ struct AccountSSHSection: View {
                         .textSelection(.enabled)
                         .accessibilityIdentifier("ssh-key-path-\(id)")
                     Spacer(minLength: 0)
-                    Button("Copy Public Key") { copy(key) }
+                    Button(String(localized: "Copy Public Key")) { copy(key) }
                         .controlSize(.small)
                         .accessibilityIdentifier("ssh-copy-key-\(id)")
                 }
                 HStack(spacing: TawnySpace.s8) {
                     if configAddition != nil {
-                        Button("Add to SSH Config…") { sheet = .config }
+                        Button(String(localized: "Add to SSH Config…")) { sheet = .config }
                             .accessibilityIdentifier("ssh-config-\(id)")
                     }
-                    Button("Add Key to \(account.siteName)") { Task { await upload(key) } }
+                    Button(String(localized: "Add Key to \(String(describing: account.siteName))")) { Task { await upload(key) } }
                         .accessibilityIdentifier("ssh-upload-\(id)")
                 }
                 .disabled(isWorking)
             }
         } else {
-            Button("Generate Key…") { sheet = .generate }
+            Button(String(localized: "Generate Key…")) { sheet = .generate }
                 .disabled(isWorking)
                 .accessibilityIdentifier("ssh-generate-\(id)")
         }
@@ -210,7 +213,7 @@ struct AccountSSHSection: View {
             guard case .keychainFailed = error else { return }
         }
         guard let key else { return }
-        notes.append(Note(text: "Made \(ssh.display(key.privateKeyURL))."))
+        notes.append(Note(text: String(localized: "Made \(String(describing: ssh.display(key.privateKeyURL))).")))
         if choice.addToConfig {
             addToConfig(key)
         }
@@ -224,8 +227,8 @@ struct AccountSSHSection: View {
     private func addToConfig(_ key: SSHKey) {
         do {
             let backup = try ssh.addToConfig(key)
-            let saved = backup.map { " Its old version is \(ssh.display($0))." } ?? ""
-            notes.append(Note(text: "Added the key to \(ssh.display(ssh.configURL)).\(saved)"))
+            let saved = backup.map { String(localized: " Its old version is \(String(describing: ssh.display($0))).") } ?? ""
+            notes.append(Note(text: String(localized: "Added the key to \(String(describing: ssh.display(ssh.configURL))).\(String(describing: saved))")))
         } catch {
             notes.append(Self.note(error, ssh: ssh))
         }
@@ -234,23 +237,23 @@ struct AccountSSHSection: View {
 
     private func upload(_ key: SSHKey) async {
         guard hasToken else {
-            pasteOnSite(key, because: "There’s no token to add it with")
+            pasteOnSite(key, because: String(localized: "There’s no token to add it with"))
             return
         }
         isWorking = true
         defer { isWorking = false }
         switch await pullRequests.addSSHKey(key, title: Self.keyTitle, for: account) {
         case .success(.added):
-            notes.append(Note(text: "Added the key to \(account.siteName)."))
+            notes.append(Note(text: String(localized: "Added the key to \(String(describing: account.siteName)).")))
             await pullRequests.checkSSH(account)
         case .success(.alreadyAdded):
-            notes.append(Note(text: "\(account.siteName) already has this key."))
+            notes.append(Note(text: String(localized: "\(String(describing: account.siteName)) already has this key.")))
             await pullRequests.checkSSH(account)
         case .failure(.notPermitted), .failure(.forge(.noToken)):
-            pasteOnSite(key, because: "The token can’t add SSH keys")
+            pasteOnSite(key, because: String(localized: "The token can’t add SSH keys"))
         case let .failure(.forge(error)):
             let copy = PullRequestPresentation.errorCopy(error, kind: account.kind, host: account.host)
-            notes.append(Note(text: "The key wasn’t added: \(copy.title)", isProblem: true))
+            notes.append(Note(text: String(localized: "The key wasn’t added: \(String(describing: copy.title))"), isProblem: true))
         }
     }
 
@@ -259,12 +262,12 @@ struct AccountSSHSection: View {
         copy(key)
         NSWorkspace.shared.open(account.newSSHKeyURL)
         let scope = account.kind == .github
-            ? "To let Tawny add keys, give a classic token admin:public_key, or run "
-            + "gh auth refresh -h \(account.hostname) -s admin:public_key."
-            : "To let Tawny add keys, use a token with the api scope."
+            ? String(localized: "To let Tawny add keys, give a classic token admin:public_key, or run ")
+            + String(localized: "gh auth refresh -h \(String(describing: account.hostname)) -s admin:public_key.")
+            : String(localized: "To let Tawny add keys, use a token with the api scope.")
         notes.append(Note(
-            text: "\(reason), so the public key is copied. Paste it on the \(account.siteName) page that opened, then "
-                + "check again. \(scope)",
+            text: String(localized: "\(String(describing: reason)), so the public key is copied. Paste it on the \(String(describing: account.siteName)) page that opened, then ")
+                + String(localized: "check again. \(String(describing: scope))"),
             isProblem: true
         ))
     }
@@ -284,15 +287,15 @@ extension AccountSSHSection {
     static func note(_ error: SSHSetupError, ssh: SSHSetup) -> Note {
         let text = switch error {
         case let .keyExists(url):
-            "\(ssh.display(url)) already exists, so no key was made. Tawny never replaces a key."
+            String(localized: "\(String(describing: ssh.display(url))) already exists, so no key was made. Tawny never replaces a key.")
         case let .generateFailed(line):
-            "The key wasn’t made: \(line)"
+            String(localized: "The key wasn’t made: \(String(describing: line))")
         case let .keychainFailed(line):
-            "The key was made, but its passphrase isn’t in your Keychain (\(line)). Git can’t use it without asking."
+            String(localized: "The key was made, but its passphrase isn’t in your Keychain (\(String(describing: line))). Git can’t use it without asking.")
         case let .configUnwritable(reason):
-            "The SSH config wasn’t changed: \(reason)"
+            String(localized: "The SSH config wasn’t changed: \(String(describing: reason))")
         case let .knownHostsUnwritable(reason):
-            "The host key wasn’t trusted: \(reason)"
+            String(localized: "The host key wasn’t trusted: \(String(describing: reason))")
         }
         return Note(text: text, isProblem: true)
     }
@@ -329,7 +332,7 @@ struct SSHStepRow<Content: View>: View {
             Spacer(minLength: 0)
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Step \(number) of 3, \(step.title)")
+        .accessibilityLabel(String(localized: "Step \(String(describing: number)) of 3, \(String(describing: step.title))"))
         .accessibilityIdentifier(identifier)
     }
 

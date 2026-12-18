@@ -78,19 +78,19 @@ struct ExpandedWell: View {
             case .unavailable:
                 InlineFeedback(
                     .warning,
-                    title: "Folder not found",
-                    message: "`\(OverviewPresentation.abbreviatedPath(item.repository.path))` was moved, renamed or deleted. "
-                        + "Tawny keeps the entry until you locate or remove it."
+                    title: String(localized: "Folder not found"),
+                    message: String(localized: "`\(String(describing: OverviewPresentation.abbreviatedPath(item.repository.path)))` was moved, renamed or deleted. ")
+                        + String(localized: "Tawny keeps the entry until you locate or remove it.")
                 ) {
-                    TawnyButton("Locate…", size: .small) { model.locate(item.id) }
-                    TawnyButton("Remove from Tawny…", kind: .danger, size: .small) { model.remove(item.id) }
+                    TawnyButton(String(localized: "Locate…"), size: .small) { model.locate(item.id) }
+                    TawnyButton(String(localized: "Remove from Tawny…"), kind: .danger, size: .small) { model.remove(item.id) }
                 }
             case let .failed(nil, error):
                 // The status can't be read, so there are no files to show.
                 let copy = OverviewPresentation.errorCopy(.failed(action: nil, error: error), item: item)
                 InlineFeedback(.error, title: copy?.title, message: copy?.message, details: error.technicalDetails) {
-                    TawnyButton("Retry", size: .small) { model.retry(item.id) }
-                    TawnyButton("Open in Terminal", systemImage: "terminal", kind: .plain, size: .small) {
+                    TawnyButton(String(localized: "Retry"), size: .small) { model.retry(item.id) }
+                    TawnyButton(String(localized: "Open in Terminal"), systemImage: "terminal", kind: .plain, size: .small) {
                         model.open(item.id, in: .terminal)
                     }
                 }

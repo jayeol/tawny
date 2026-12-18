@@ -74,9 +74,9 @@ public enum OverviewPresentation {
         var label = if let head = status.branch.head {
             head
         } else if let commit = status.branch.commit {
-            "detached at \(commit.prefix(7))"
+            String(localized: "detached at \(String(describing: commit.prefix(7)))")
         } else {
-            "no branch"
+            String(localized: "no branch")
         }
         if let operation = status.operationInProgress {
             label += " · \(operation.progressLabel)"
@@ -90,9 +90,9 @@ public enum OverviewPresentation {
         var label = if let head = status.branch.head {
             head
         } else if let commit = status.branch.commit {
-            "Detached at \(commit.prefix(7))"
+            String(localized: "Detached at \(String(describing: commit.prefix(7)))")
         } else {
-            "no branch"
+            String(localized: "no branch")
         }
         if let operation = status.operationInProgress {
             label += " · \(operation.progressLabel)"
@@ -103,7 +103,7 @@ public enum OverviewPresentation {
     /// Why switching branches is unavailable (unfinished merge, rebase, cherry-pick, or revert).
     public static func branchDisabledReason(_ status: RepoStatus?) -> String? {
         guard let operation = status?.operationInProgress, operation != .bisect else { return nil }
-        return "Finish or abort the current \(operation.displayName) before switching branches."
+        return String(localized: "Finish or abort the current \(String(describing: operation.displayName)) before switching branches.")
     }
 
     public static func rowModel(_ item: RepoItem, failure: ActionFailure?) -> RepoRowModel {
@@ -133,7 +133,7 @@ public enum OverviewPresentation {
         if let action = snapshot.busyAction {
             return action.progressLabel
         }
-        return snapshot.isChecking ? "Checking…" : nil
+        return snapshot.isChecking ? String(localized: "Checking…") : nil
     }
 
     /// What the owl beside the busy label acts out.
@@ -170,13 +170,13 @@ public enum OverviewPresentation {
     public static func menuBarLabel(_ summary: MenuBarSummary, state: OwlState) -> String {
         var parts = ["Tawny"]
         switch state {
-        case .error: parts.append("a repository needs attention")
-        case .push: parts.append("commits to push")
-        case .pull: parts.append("commits to pull")
+        case .error: parts.append(String(localized: "a repository needs attention"))
+        case .push: parts.append(String(localized: "commits to push"))
+        case .pull: parts.append(String(localized: "commits to pull"))
         case .asleep, .awake: break
         }
         if summary.changedFileCount > 0 {
-            parts.append(countLabel(summary.changedFileCount, "changed file"))
+            parts.append(countLabel(summary.changedFileCount, String(localized: "changed file")))
         }
         return parts.joined(separator: ", ")
     }
@@ -191,22 +191,22 @@ public enum OverviewPresentation {
         guard let date else { return nil }
         let seconds = max(0, now.timeIntervalSince(date))
         switch seconds {
-        case ..<60: return "just now"
-        case ..<3600: return "\(Int(seconds / 60)) min ago"
-        case ..<86400: return "\(Int(seconds / 3600)) h ago"
+        case ..<60: return String(localized: "just now")
+        case ..<3600: return String(localized: "\(String(describing: Int(seconds / 60))) min ago")
+        case ..<86400: return String(localized: "\(String(describing: Int(seconds / 3600))) h ago")
         default: return date.formatted(date: .abbreviated, time: .omitted)
         }
     }
 
     public static func autoFetchText(_ interval: AutoFetchInterval) -> String {
-        interval == .off ? "Auto-fetch off" : "Auto-fetch every \(interval.rawValue) min"
+        interval == .off ? String(localized: "Auto-fetch off") : String(localized: "Auto-fetch every \(String(describing: interval.rawValue)) min")
     }
 
     /// The footer's auto-fetch text when groups may set their own intervals.
     @MainActor public static func autoFetchText(_ store: RepositoryStore) -> String {
         let intervals = Set(store.items.map { store.autoFetchInterval(for: $0.id) })
         guard intervals.count > 1 else { return autoFetchText(intervals.first ?? store.autoFetchInterval) }
-        return "Auto-fetch varies by group"
+        return String(localized: "Auto-fetch varies by group")
     }
 
     /// Success messages for the footer (R6): one sentence stating the result.
@@ -216,23 +216,23 @@ public enum OverviewPresentation {
         before: RepoSnapshot,
         after: RepoSnapshot?
     ) -> String {
-        let branch = before.status?.branch.head ?? "the branch"
+        let branch = before.status?.branch.head ?? String(localized: "the branch")
         switch action {
         case .fetch:
             let behind = after?.behind ?? 0
-            return behind > 0 ? "\(name): \(countLabel(behind, "incoming commit"))." : "\(name) is up to date."
+            return behind > 0 ? "\(name): \(countLabel(behind, "incoming commit"))." : String(localized: "\(String(describing: name)) is up to date.")
         case .pull:
-            return before.behind > 0 ? "Pulled \(countLabel(before.behind, "commit")) into \(branch)." : "\(name) is up to date."
+            return before.behind > 0 ? String(localized: "Pulled \(String(describing: countLabel(before.behind, "commit"))) into \(String(describing: branch)).") : String(localized: "\(String(describing: name)) is up to date.")
         case .push:
             let upstream = after?.status?.branch.upstream ?? before.status?.branch.upstream ?? "origin"
-            guard before.ahead > 0 else { return "Pushed \(branch) to \(upstream)." }
-            return "Pushed \(countLabel(before.ahead, "commit")) to \(upstream)."
+            guard before.ahead > 0 else { return String(localized: "Pushed \(String(describing: branch)) to \(String(describing: upstream)).") }
+            return String(localized: "Pushed \(String(describing: countLabel(before.ahead, "commit"))) to \(String(describing: upstream)).")
         case .commit:
-            return "Committed to \(branch)."
+            return String(localized: "Committed to \(String(describing: branch)).")
         case .discard:
-            return "Discarded changes."
+            return String(localized: "Discarded changes.")
         case .revert:
-            return "Reverted a commit on \(branch)."
+            return String(localized: "Reverted a commit on \(String(describing: branch)).")
         default:
             return branchOrStashSuccessMessage(action, branch: branch, after: after)
         }
@@ -245,32 +245,36 @@ public enum OverviewPresentation {
     ) -> String {
         switch action {
         case .switchBranch:
-            "Switched to \(after?.status?.branch.head ?? "the branch")."
+            String(localized: "Switched to \(String(describing: after?.status?.branch.head ?? "the branch")).")
         case .createBranch:
-            "Switched to new branch \(after?.status?.branch.head ?? "the new branch")."
+            String(localized: "Switched to new branch \(String(describing: after?.status?.branch.head ?? "the new branch")).")
         case .stash:
-            "Stashed changes on \(branch)."
+            String(localized: "Stashed changes on \(String(describing: branch)).")
         case .popStash:
-            "Popped stash."
+            String(localized: "Popped stash.")
         case .applyStash:
-            "Applied stash."
+            String(localized: "Applied stash.")
         case .dropStash:
-            "Dropped stash."
+            String(localized: "Dropped stash.")
         case .abortMerge:
-            "Aborted the merge on \(branch)."
+            String(localized: "Aborted the merge on \(String(describing: branch)).")
         default:
-            "Done."
+            String(localized: "Done.")
         }
     }
 
     /// After Commit & Push: "Committed and pushed to origin/main."
     public static func commitAndPushMessage(after: RepoSnapshot?, branch: String?) -> String {
         let upstream = after?.status?.branch.upstream ?? branch.map { "origin/\($0)" } ?? "origin"
-        return "Committed and pushed to \(upstream)."
+        return String(localized: "Committed and pushed to \(String(describing: upstream)).")
     }
 
     public static func countLabel(_ count: Int, _ singular: String, plural: String? = nil) -> String {
-        "\(count) \(count == 1 ? singular : plural ?? singular + "s")"
+        if Bundle.main.preferredLocalizations.first?.hasPrefix("zh") == true {
+            let label = NSLocalizedString(singular, comment: "Counted item")
+            return "\(count) 个\(label)"
+        }
+        return "\(count) \(count == 1 ? singular : plural ?? singular + "s")"
     }
 }
 
@@ -278,21 +282,21 @@ extension RepoAction {
     /// Progress labels name the action (design README).
     var progressLabel: String {
         switch self {
-        case .fetch: "Fetching…"
-        case .pull: "Pulling…"
-        case .push: "Pushing…"
-        case .commit: "Committing…"
-        case .discard: "Discarding…"
-        case .revert: "Reverting…"
-        case .switchBranch: "Switching…"
-        case .createBranch: "Creating branch…"
-        case .stash: "Stashing…"
-        case .popStash: "Popping stash…"
-        case .applyStash: "Applying stash…"
-        case .dropStash: "Dropping stash…"
-        case .merge: "Merging…"
-        case .abortMerge: "Aborting merge…"
-        case .resolveConflict: "Resolving…"
+        case .fetch: String(localized: "Fetching…")
+        case .pull: String(localized: "Pulling…")
+        case .push: String(localized: "Pushing…")
+        case .commit: String(localized: "Committing…")
+        case .discard: String(localized: "Discarding…")
+        case .revert: String(localized: "Reverting…")
+        case .switchBranch: String(localized: "Switching…")
+        case .createBranch: String(localized: "Creating branch…")
+        case .stash: String(localized: "Stashing…")
+        case .popStash: String(localized: "Popping stash…")
+        case .applyStash: String(localized: "Applying stash…")
+        case .dropStash: String(localized: "Dropping stash…")
+        case .merge: String(localized: "Merging…")
+        case .abortMerge: String(localized: "Aborting merge…")
+        case .resolveConflict: String(localized: "Resolving…")
         }
     }
 }

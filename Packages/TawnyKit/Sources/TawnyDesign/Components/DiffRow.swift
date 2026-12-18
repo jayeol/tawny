@@ -47,14 +47,14 @@ public extension DiffRow {
     var accessibilityLabel: String {
         let text = text.trimmingCharacters(in: .whitespaces).isEmpty ? "blank" : text
         switch kind {
-        case .added: return "Added, line \(newNumber ?? 0): \(text)"
-        case .removed: return "Removed, line \(oldNumber ?? 0): \(text)"
-        case .context: return "Line \(newNumber ?? 0): \(text)"
-        case .noNewline: return "No newline at end of file"
+        case .added: return String(localized: "Added, line \(String(describing: newNumber ?? 0)): \(String(describing: text))")
+        case .removed: return String(localized: "Removed, line \(String(describing: oldNumber ?? 0)): \(String(describing: text))")
+        case .context: return String(localized: "Line \(String(describing: newNumber ?? 0)): \(String(describing: text))")
+        case .noNewline: return String(localized: "No newline at end of file")
         case .hunk:
             let first = newNumber ?? 0
             let count = newCount
-            let range = count <= 1 ? "Line \(first)" : "Lines \(first) to \(first + count - 1)"
+            let range = count <= 1 ? String(localized: "Line \(String(describing: first))") : String(localized: "Lines \(String(describing: first)) to \(String(describing: first + count - 1))")
             return detail.isEmpty ? range : "\(range), in \(detail)"
         }
     }

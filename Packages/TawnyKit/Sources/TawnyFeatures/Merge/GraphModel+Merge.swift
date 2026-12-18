@@ -56,7 +56,7 @@ public extension GraphModel {
                 showStatus(MergePresentation.successMessage(result, preview))
                 await load(selecting: result.head)
             case let .conflicted(paths, _, stashed):
-                showStatus(MergePresentation.conflictMessage(paths: paths, stashed: stashed) + " Resolve them in Changes.")
+                showStatus(MergePresentation.conflictMessage(paths: paths, stashed: stashed) + String(localized: " Resolve them in Changes."))
                 await load(selecting: nil)
             }
         }

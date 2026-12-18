@@ -67,17 +67,17 @@ public struct CommitFileRow: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(model.status.name), \(model.path)\(model.note.map { ", \($0)" } ?? "")\(countsDescription)")
         .accessibilityAddTraits(.isButton)
-        .accessibilityHint("Shows the file’s diff")
+        .accessibilityHint(String(localized: "Shows the file’s diff"))
         .accessibilityAction { onSelect() }
     }
 
     private var countsDescription: String {
         var parts: [String] = []
         if let additions = model.additions, additions > 0 {
-            parts.append("\(additions) added")
+            parts.append(String(localized: "\(String(describing: additions)) added"))
         }
         if let deletions = model.deletions, deletions > 0 {
-            parts.append("\(deletions) removed")
+            parts.append(String(localized: "\(String(describing: deletions)) removed"))
         }
         return parts.isEmpty ? "" : ", " + parts.joined(separator: ", ")
     }

@@ -19,14 +19,14 @@ struct HotKeyRecorder: View {
                         .frame(minWidth: 120)
                 }
                 .accessibilityIdentifier("hotkey-recorder")
-                .accessibilityLabel("Shortcut")
-                .accessibilityValue(settings.isRecordingHotKey ? "Recording" : settings.hotKey?.displayString ?? "None")
+                .accessibilityLabel(String(localized: "Shortcut"))
+                .accessibilityValue(settings.isRecordingHotKey ? String(localized: "Recording") : settings.hotKey?.displayString ?? String(localized: "None"))
                 if !settings.isRecordingHotKey, settings.hotKey != HotKey.standard {
-                    Button("Use \(HotKey.standard.displayString)") { settings.hotKey = .standard }
+                    Button(String(localized: "Use \(String(describing: HotKey.standard.displayString))")) { settings.hotKey = .standard }
                         .accessibilityIdentifier("hotkey-default")
                 }
                 if !settings.isRecordingHotKey, settings.hotKey != nil {
-                    Button("Clear") { settings.hotKey = nil }
+                    Button(String(localized: "Clear")) { settings.hotKey = nil }
                         .accessibilityIdentifier("hotkey-clear")
                 }
             }
@@ -41,9 +41,9 @@ struct HotKeyRecorder: View {
 
     private var label: String {
         if settings.isRecordingHotKey {
-            return "Type a shortcut…"
+            return String(localized: "Type a shortcut…")
         }
-        return settings.hotKey?.displayString ?? "None"
+        return settings.hotKey?.displayString ?? String(localized: "None")
     }
 
     private func toggleRecording() {
@@ -56,7 +56,7 @@ struct HotKeyRecorder: View {
 
     private func start() {
         settings.isRecordingHotKey = true
-        hint = "Press Esc to cancel or Delete to remove the shortcut."
+        hint = String(localized: "Press Esc to cancel or Delete to remove the shortcut.")
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
             MainActor.assumeIsolated { record(event) }
             return nil
@@ -82,7 +82,7 @@ struct HotKeyRecorder: View {
             stop()
         default:
             guard let hotKey = Self.hotKey(for: event) else {
-                hint = "Include ⌘, ⌥ or ⌃, for example ⌥⌘G."
+                hint = String(localized: "Include ⌘, ⌥ or ⌃, for example ⌥⌘G.")
                 NSSound.beep()
                 return
             }
@@ -117,7 +117,7 @@ struct HotKeyRecorder: View {
     }
 
     private static let keyNames: [Int: String] = [
-        kVK_Space: "Space", kVK_Return: "↩", kVK_Tab: "⇥", kVK_Delete: "⌫", kVK_ForwardDelete: "⌦",
+        kVK_Space: String(localized: "Space"), kVK_Return: "↩", kVK_Tab: "⇥", kVK_Delete: "⌫", kVK_ForwardDelete: "⌦",
         kVK_Escape: "⎋", kVK_LeftArrow: "←", kVK_RightArrow: "→", kVK_UpArrow: "↑", kVK_DownArrow: "↓",
         kVK_Home: "↖", kVK_End: "↘", kVK_PageUp: "⇞", kVK_PageDown: "⇟",
         kVK_F1: "F1", kVK_F2: "F2", kVK_F3: "F3", kVK_F4: "F4", kVK_F5: "F5", kVK_F6: "F6",

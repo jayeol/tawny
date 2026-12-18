@@ -11,7 +11,7 @@ struct GraphListView: View {
             if model.isLoading, model.commits.isEmpty {
                 VStack(spacing: TawnySpace.s8) {
                     ProgressView().controlSize(.small)
-                    Text("Loading commits…")
+                    Text(String(localized: "Loading commits…"))
                         .font(TawnyType.meta.font)
                         .foregroundStyle(TawnyColor.textSecondary)
                 }
@@ -19,11 +19,11 @@ struct GraphListView: View {
             } else if let error = model.error, model.commits.isEmpty {
                 InlineFeedback(
                     .error,
-                    title: "Couldn’t read the history",
-                    message: "Git couldn’t list this repository’s commits.",
+                    title: String(localized: "Couldn’t read the history"),
+                    message: String(localized: "Git couldn’t list this repository’s commits."),
                     details: error.technicalDetails
                 ) {
-                    TawnyButton("Retry", size: .small) {
+                    TawnyButton(String(localized: "Retry"), size: .small) {
                         Task { await model.refresh() }
                     }
                 }
@@ -31,13 +31,13 @@ struct GraphListView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if model.commits.isEmpty {
                 VStack(spacing: TawnySpace.s4) {
-                    Text(model.isShowingAllRefs ? "No commits yet" : "No branches or tags selected")
+                    Text(model.isShowingAllRefs ? String(localized: "No commits yet") : String(localized: "No branches or tags selected"))
                         .font(TawnyType.emptyTitle.font)
                         .foregroundStyle(TawnyColor.textPrimary)
                     Text(
                         model.isShowingAllRefs
-                            ? "Make the first commit from the Changes tab."
-                            : "Select at least one branch or tag in the sidebar."
+                            ? String(localized: "Make the first commit from the Changes tab.")
+                            : String(localized: "Select at least one branch or tag in the sidebar.")
                     )
                     .font(TawnyType.body.font)
                     .foregroundStyle(TawnyColor.textSecondary)
@@ -95,7 +95,7 @@ struct GraphListView: View {
                         if model.isLoadingMore {
                             HStack(spacing: TawnySpace.s6) {
                                 ProgressView().controlSize(.small)
-                                Text("Loading more commits…")
+                                Text(String(localized: "Loading more commits…"))
                                     .font(TawnyType.meta.font)
                                     .foregroundStyle(TawnyColor.textSecondary)
                             }
@@ -195,7 +195,7 @@ private struct GraphCommitRow: View {
         .onTapGesture(perform: onSelect)
         .onHover { isHovered = $0 }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(isSearchMatch ? accessibilityLabel + ", search match" : accessibilityLabel)
+        .accessibilityLabel(isSearchMatch ? accessibilityLabel + String(localized: ", search match") : accessibilityLabel)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .accessibilityActions {
             ForEach(mergeable, id: \.ref.id) { item in

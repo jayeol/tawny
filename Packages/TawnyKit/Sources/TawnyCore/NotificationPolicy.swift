@@ -43,7 +43,7 @@ public enum NewCommitsNotification: Sendable, Equatable {
     public var title: String {
         switch self {
         case let .repository(_, name, _, _): name
-        case let .summary(entries): "New commits in \(entries.count) repositories"
+        case let .summary(entries): String(localized: "New commits in \(String(describing: entries.count)) repositories")
         }
     }
 

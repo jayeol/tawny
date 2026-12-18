@@ -75,7 +75,7 @@ public struct SideBySideLines: View {
         }
         .frame(width: columnWidth * 2 + Self.dividerWidth, alignment: .leading)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Changed lines, side by side")
+        .accessibilityLabel(String(localized: "Changed lines, side by side"))
     }
 
     /// "Before" and "After" over the columns, saying when a side is empty because the file is new or deleted.
@@ -86,9 +86,9 @@ public struct SideBySideLines: View {
                 divider
                 columnTitle(columnTitles.right)
             } else {
-                columnTitle(hasOld ? "Before" : "Before · New file")
+                columnTitle(hasOld ? String(localized: "Before") : String(localized: "Before · New file"))
                 divider
-                columnTitle(hasNew ? "After" : "After · Deleted")
+                columnTitle(hasNew ? String(localized: "After") : String(localized: "After · Deleted"))
             }
         }
         .frame(height: DiffLines.rowHeight + TawnySpace.s6)
@@ -146,7 +146,7 @@ public struct SideBySideLines: View {
     @ViewBuilder
     private func cell(_ row: DiffRow?, side: SideBySideRows.Side, change: Range<Int>?) -> some View {
         if let row, row.kind == .noNewline {
-            Text("No newline at end of file")
+            Text(String(localized: "No newline at end of file"))
                 .font(TawnyType.meta.font)
                 .italic()
                 .foregroundStyle(TawnyColor.diffGutterText)
@@ -198,7 +198,7 @@ public struct SideBySideLines: View {
         }
         .contextMenu {
             if let onCopy {
-                Button("Copy") { onCopy(row.id, side) }
+                Button(String(localized: "Copy")) { onCopy(row.id, side) }
             }
         }
     }

@@ -54,7 +54,7 @@ public extension PopoverModel {
     func abortMerge(_ id: UUID) {
         Task {
             guard let store, let host, let item = item(id), item.snapshot.status?.operationInProgress == .merge else { return }
-            let branch = item.snapshot.status?.branch.head ?? "The branch"
+            let branch = item.snapshot.status?.branch.head ?? String(localized: "The branch")
             guard await host.confirmAbortMerge(branch: branch), let current = self.item(id), canStart(current) else { return }
             pending[id] = PendingAction(.abortMerge)
             defer { pending[id] = nil }
@@ -62,7 +62,7 @@ public extension PopoverModel {
                 try await store.abortMerge(id)
                 failures[id] = nil
                 drafts[id]?.message = ""
-                showFooter("Aborted the merge. \(branch) is back to how it was.", isSuccess: true)
+                showFooter(String(localized: "Aborted the merge. \(String(describing: branch)) is back to how it was."), isSuccess: true)
             } catch {
                 record(.abortMerge, error, on: id)
             }
@@ -95,7 +95,7 @@ public extension PopoverModel {
             do throws(GitError) {
                 try await store.markResolved(id, change)
                 failures[id] = nil
-                showFooter("Marked \((change.path as NSString).lastPathComponent) resolved.", isSuccess: true)
+                showFooter(String(localized: "Marked \(String(describing: (change.path as NSString).lastPathComponent)) resolved."), isSuccess: true)
             } catch {
                 record(.resolveConflict, error, on: id)
             }
@@ -118,9 +118,9 @@ public extension FileChange {
     /// The file row's note for a conflict: "both changed", "deleted on one side".
     var conflictNote: String? {
         switch conflict {
-        case .bothChanged?, .bothAdded?: "both changed"
-        case .deletedByUs?, .deletedByThem?, .bothDeleted?: "deleted on one side"
-        case .addedByUs?, .addedByThem?: "added on one side"
+        case .bothChanged?, .bothAdded?: String(localized: "both changed")
+        case .deletedByUs?, .deletedByThem?, .bothDeleted?: String(localized: "deleted on one side")
+        case .addedByUs?, .addedByThem?: String(localized: "added on one side")
         case nil: nil
         }
     }

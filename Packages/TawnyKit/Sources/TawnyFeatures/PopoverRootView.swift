@@ -57,7 +57,7 @@ public struct PopoverRootView: View {
                         Color.clear.frame(height: 0).id(Self.listTop)
                         OverviewList(model: model, focus: $focus)
                             .accessibilityElement(children: .contain)
-                            .accessibilityLabel("Repositories")
+                            .accessibilityLabel(String(localized: "Repositories"))
                     }
                     .onGeometryChange(for: CGFloat.self, of: \.size.height) { listHeight = $0 }
                 }
@@ -132,15 +132,15 @@ public struct PopoverRootView: View {
             // ⌘F focuses search (R3), ⌘Q quits. Hidden buttons carry the shortcuts: the popover
             // doesn't make Tawny the active app, so the app menu's shortcuts don't reach it.
             Group {
-                Button("Find") { focusSearch() }
+                Button(String(localized: "Find")) { focusSearch() }
                     .keyboardShortcut("f", modifiers: .command)
-                Button("Switch Branch") { model.toggleBranchSwitcherFromShortcut() }
+                Button(String(localized: "Switch Branch")) { model.toggleBranchSwitcherFromShortcut() }
                     .keyboardShortcut("b", modifiers: .command)
-                Button("Open Full Graph") { model.openGraphFromShortcut() }
+                Button(String(localized: "Open Full Graph")) { model.openGraphFromShortcut() }
                     .keyboardShortcut("g", modifiers: [.command, .shift])
-                Button("Suggest Message") { model.suggestMessageFromShortcut() }
+                Button(String(localized: "Suggest Message")) { model.suggestMessageFromShortcut() }
                     .keyboardShortcut("m", modifiers: [.command, .option])
-                Button("Quit Tawny") { NSApplication.shared.terminate(nil) }
+                Button(String(localized: "Quit Tawny")) { NSApplication.shared.terminate(nil) }
                     .keyboardShortcut("q", modifiers: .command)
             }
             .hidden()

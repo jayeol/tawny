@@ -84,10 +84,10 @@ extension AppDelegate {
 
     private func confirmRevertForGraph(subject: String) async -> Bool {
         let alert = NSAlert.tawny()
-        alert.messageText = "Revert this commit?"
-        alert.informativeText = "Revert creates a new commit that undoes “\(subject)”. Nothing is pushed."
-        alert.addButton(withTitle: "Revert")
-        alert.addButton(withTitle: "Cancel")
+        alert.messageText = String(localized: "Revert this commit?")
+        alert.informativeText = String(localized: "Revert creates a new commit that undoes “\(String(describing: subject))”. Nothing is pushed.")
+        alert.addButton(withTitle: String(localized: "Revert"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
         return alert.runModal() == .alertFirstButtonReturn
     }
 }

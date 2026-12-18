@@ -49,7 +49,7 @@ struct StashesSection: View {
                         editor: model.editor(for: id)
                     )
                     InlineFeedback(.error, title: copy.title, message: copy.message, details: error.error.technicalDetails) {
-                        TawnyButton("Open in \(app.name)", systemImage: app.systemImage, kind: .plain, size: .small) {
+                        TawnyButton(String(localized: "Open in \(String(describing: app.name))"), systemImage: app.systemImage, kind: .plain, size: .small) {
                             model.open(id, in: app)
                         }
                     }

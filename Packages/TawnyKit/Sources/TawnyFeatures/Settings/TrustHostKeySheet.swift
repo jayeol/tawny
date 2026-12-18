@@ -20,24 +20,24 @@ struct TrustHostKeySheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: TawnySpace.s12) {
-            Text("Trust Host Key")
+            Text(String(localized: "Trust Host Key"))
                 .font(.headline)
 
             if let keys {
                 if keys.isEmpty {
                     message(
-                        "\(account.hostname) didn’t answer on port 22. Check your connection or VPN, then try again.",
+                        String(localized: "\(String(describing: account.hostname)) didn’t answer on port 22. Check your connection or VPN, then try again."),
                         isProblem: true
                     )
                 } else {
-                    Text("\(account.hostname) offers these keys:")
+                    Text(String(localized: "\(String(describing: account.hostname)) offers these keys:"))
                     fingerprints(keys)
                     verdictText
                 }
             } else {
                 HStack(spacing: TawnySpace.s6) {
                     ProgressView().controlSize(.small)
-                    Text("Asking \(account.hostname) for its keys…")
+                    Text(String(localized: "Asking \(String(describing: account.hostname)) for its keys…"))
                         .foregroundStyle(TawnyColor.textSecondary)
                 }
             }
@@ -48,9 +48,9 @@ struct TrustHostKeySheet: View {
 
             HStack {
                 Spacer()
-                Button("Cancel", role: .cancel) { dismiss() }
+                Button(String(localized: "Cancel"), role: .cancel) { dismiss() }
                     .keyboardShortcut(.cancelAction)
-                Button("Trust Host Key", action: trust)
+                Button(String(localized: "Trust Host Key"), action: trust)
                     .keyboardShortcut(.defaultAction)
                     .disabled(keys?.isEmpty != false || verdict == .differsFromPublished)
                     .accessibilityIdentifier("ssh-trust-confirm")
@@ -86,20 +86,20 @@ struct TrustHostKeySheet: View {
     @ViewBuilder private var verdictText: some View {
         switch verdict {
         case .matchesPublished?:
-            Label("These match the fingerprints \(account.siteName) publishes.", systemImage: "checkmark.seal.fill")
+            Label(String(localized: "These match the fingerprints \(String(describing: account.siteName)) publishes."), systemImage: "checkmark.seal.fill")
                 .foregroundStyle(TawnyColor.success)
                 .accessibilityIdentifier("ssh-verdict")
         case .differsFromPublished?:
             message(
-                "These don’t match the fingerprints \(account.siteName) publishes, so something between this Mac and "
-                    + "\(account.hostname) may be intercepting the connection. Don’t trust them; try another network.",
+                String(localized: "These don’t match the fingerprints \(String(describing: account.siteName)) publishes, so something between this Mac and ")
+                    + String(localized: "\(String(describing: account.hostname)) may be intercepting the connection. Don’t trust them; try another network."),
                 isProblem: true
             )
             .accessibilityIdentifier("ssh-verdict")
         case .unpublished?, nil:
             message(
-                "Tawny can’t check a self-hosted server’s keys. Compare these fingerprints with the ones its admin gives you "
-                    + "before trusting them.",
+                String(localized: "Tawny can’t check a self-hosted server’s keys. Compare these fingerprints with the ones its admin gives you ")
+                    + String(localized: "before trusting them."),
                 isProblem: false
             )
             .accessibilityIdentifier("ssh-verdict")

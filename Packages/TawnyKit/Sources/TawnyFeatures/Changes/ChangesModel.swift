@@ -42,13 +42,13 @@ public enum CommitBlocker: Equatable, Sendable {
 
     public var hint: String {
         switch self {
-        case .noFilesSelected: "Select at least one file to commit."
-        case .emptyMessage: "Write a commit message first."
-        case .busy: "Wait for the current action to finish."
-        case .rebaseInProgress: "A rebase is in progress. Continue or abort it in your editor or Terminal."
-        case let .mustIncludeAll(operation): "A \(operation.displayName) commit includes every file. Select all files."
+        case .noFilesSelected: String(localized: "Select at least one file to commit.")
+        case .emptyMessage: String(localized: "Write a commit message first.")
+        case .busy: String(localized: "Wait for the current action to finish.")
+        case .rebaseInProgress: String(localized: "A rebase is in progress. Continue or abort it in your editor or Terminal.")
+        case let .mustIncludeAll(operation): String(localized: "A \(String(describing: operation.displayName)) commit includes every file. Select all files.")
         case let .unresolvedConflicts(path):
-            "\((path as NSString).lastPathComponent) still has conflict markers. Resolve them first."
+            String(localized: "\(String(describing: (path as NSString).lastPathComponent)) still has conflict markers. Resolve them first.")
         }
     }
 }
@@ -185,7 +185,7 @@ public extension PopoverModel {
                 drafts[id]?.excluded.remove(change.path)
                 switchErrors[id] = nil
                 let name = (change.path as NSString).lastPathComponent
-                showFooter(movesToTrash ? "Moved \(name) to the Trash." : "Discarded changes to \(name).", isSuccess: true)
+                showFooter(movesToTrash ? String(localized: "Moved \(String(describing: name)) to the Trash.") : String(localized: "Discarded changes to \(String(describing: name))."), isSuccess: true)
             } catch {
                 record(.discard, error, on: id)
             }
@@ -221,7 +221,7 @@ public extension PopoverModel {
     func openFile(_ id: UUID, _ change: FileChange) {
         guard let url = fileURL(id, change) else { return }
         guard FileManager.default.fileExists(atPath: url.path) else {
-            showFooter("\(url.lastPathComponent) was deleted, so there’s nothing to open.", isSuccess: false)
+            showFooter(String(localized: "\(String(describing: url.lastPathComponent)) was deleted, so there’s nothing to open."), isSuccess: false)
             return
         }
         if let editor = editor(for: id) {
@@ -240,7 +240,7 @@ public extension PopoverModel {
     func openFile(_ id: UUID, _ change: FileChange, at target: OpenTarget) {
         guard let url = fileURL(id, change) else { return }
         guard FileManager.default.fileExists(atPath: url.path) else {
-            showFooter("\(url.lastPathComponent) was deleted, so there’s nothing to open.", isSuccess: false)
+            showFooter(String(localized: "\(String(describing: url.lastPathComponent)) was deleted, so there’s nothing to open."), isSuccess: false)
             return
         }
         launcher.open(url, at: target)
@@ -254,7 +254,7 @@ public extension PopoverModel {
     func copyFilePath(_ id: UUID, _ change: FileChange) {
         guard let url = fileURL(id, change) else { return }
         launcher.copy(url.path)
-        showFooter("Copied \(change.path).", isSuccess: true)
+        showFooter(String(localized: "Copied \(String(describing: change.path))."), isSuccess: true)
     }
 }
 

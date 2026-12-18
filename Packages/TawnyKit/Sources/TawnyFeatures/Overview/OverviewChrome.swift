@@ -31,20 +31,20 @@ struct OverviewHeader: View {
             Spacer()
             TawnyButton(
                 systemImage: "arrow.clockwise",
-                label: isRefreshing ? "Refreshing" : "Refresh all repositories",
+                label: isRefreshing ? String(localized: "Refreshing") : String(localized: "Refresh all repositories"),
                 isSpinning: isRefreshing,
                 action: model.refresh
             )
             .frame(width: 30, height: 30)
             .tawnyGlass(cornerRadius: TawnyRadius.md)
-            .help("Refresh (⌘R)")
+            .help(String(localized: "Refresh (⌘R)"))
             .keyboardShortcut("r", modifiers: .command)
             .disabled(!model.hasRepositories || model.isLoading)
             .accessibilityIdentifier("refresh-button")
-            TawnyButton(systemImage: "gearshape", label: "Settings", action: model.openSettings)
+            TawnyButton(systemImage: "gearshape", label: String(localized: "Settings"), action: model.openSettings)
                 .frame(width: 30, height: 30)
                 .tawnyGlass(cornerRadius: TawnyRadius.md)
-                .help("Settings (⌘,)")
+                .help(String(localized: "Settings (⌘,)"))
                 .keyboardShortcut(",", modifiers: .command)
                 .accessibilityIdentifier("settings-button")
         }
@@ -58,7 +58,7 @@ struct OverviewHeader: View {
         let count = Text(OverviewPresentation.countLabel(model.items.count, "repository", plural: "repositories"))
         let attention = model.attentionCount
         guard !model.isLoading, attention > 0 else { return count }
-        let needs = Text("\(attention) need\(attention == 1 ? "s" : "") attention")
+        let needs = Text(String(localized: "count.needsAttention", defaultValue: "\(attention) need\(attention == 1 ? "s" : "") attention"))
             .fontWeight(.semibold)
             .foregroundColor(TawnyColor.warning)
         return Text("\(count) · \(needs)")
@@ -81,16 +81,16 @@ struct SearchField: View {
                 .foregroundStyle(TawnyColor.textSecondary)
                 .accessibilityHidden(true)
             TextField(
-                "Search repositories",
+                String(localized: "Search repositories"),
                 text: $model.searchText,
-                prompt: Text("Search repositories").foregroundStyle(TawnyColor.textTertiary)
+                prompt: Text(String(localized: "Search repositories")).foregroundStyle(TawnyColor.textTertiary)
             )
             .textFieldStyle(.plain)
             .font(TawnyType.input.font)
             .foregroundStyle(TawnyColor.textPrimary)
             .focused(focus, equals: .search)
             // The prompt isn't read as the field's name.
-            .accessibilityLabel("Search repositories")
+            .accessibilityLabel(String(localized: "Search repositories"))
             .accessibilityIdentifier("search-field")
             .onKeyPress(.downArrow) {
                 model.moveFocus(by: 1)
@@ -110,8 +110,8 @@ struct SearchField: View {
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
-                .help("Clear search")
-                .accessibilityLabel("Clear search")
+                .help(String(localized: "Clear search"))
+                .accessibilityLabel(String(localized: "Clear search"))
             } else if !isFocused {
                 Text("⌘F")
                     .font(.system(size: 11, weight: .medium))
@@ -156,25 +156,25 @@ struct FilterBar: View {
         .tawnyGlass(cornerRadius: TawnyRadius.lg - 2)
         .animation(TawnyMotion.animation(TawnyMotion.hover, reduceMotion: reduceMotion), value: model.filter)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Filter repositories")
+        .accessibilityLabel(String(localized: "Filter repositories"))
     }
 }
 
 extension RepoFilter {
     var title: String {
         switch self {
-        case .all: "All"
-        case .changed: "Changed"
-        case .needsPush: "Needs push"
-        case .needsPull: "Needs pull"
+        case .all: String(localized: "All")
+        case .changed: String(localized: "Changed")
+        case .needsPush: String(localized: "Needs push")
+        case .needsPull: String(localized: "Needs pull")
         }
     }
 
     /// Four segments share the popover's width, so the longer titles are shortened on screen.
     var shortTitle: String? {
         switch self {
-        case .needsPush: "Push"
-        case .needsPull: "Pull"
+        case .needsPush: String(localized: "Push")
+        case .needsPull: String(localized: "Pull")
         default: nil
         }
     }

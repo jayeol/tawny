@@ -38,7 +38,7 @@ public extension PopoverModel {
             return CommitBlocker.busy.hint
         }
         if selectedChanges(item).isEmpty {
-            return "Select at least one file to get a suggestion."
+            return String(localized: "Select at least one file to get a suggestion.")
         }
         return nil
     }
@@ -131,8 +131,8 @@ public extension PopoverModel {
     static func secretNote(_ count: Int) -> String? {
         guard count > 0 else { return nil }
         return count == 1
-            ? "1 selected file looks like a secret, so it wasn’t sent."
-            : "\(count) selected files look like secrets, so they weren’t sent."
+            ? String(localized: "1 selected file looks like a secret, so it wasn’t sent.")
+            : String(localized: "\(String(describing: count)) selected files look like secrets, so they weren’t sent.")
     }
 
     nonisolated static func failureCopy(_ error: CommitMessageError) -> SuggestionFailureCopy? {
@@ -150,26 +150,26 @@ public extension PopoverModel {
         case let .unavailable(reason):
             return unavailableCopy(reason)
         case .noKey:
-            return copy("No Claude API key", "Add your key in Settings → Commit Messages, then try again.", opensSettings: true)
+            return copy(String(localized: "No Claude API key"), String(localized: "Add your key in Settings → Commit Messages, then try again."), opensSettings: true)
         case .keyRejected:
             return copy(
-                "Claude rejected the API key",
-                "The key may be mistyped or revoked. Check it in Settings → Commit Messages.",
+                String(localized: "Claude rejected the API key"),
+                String(localized: "The key may be mistyped or revoked. Check it in Settings → Commit Messages."),
                 opensSettings: true
             )
         case .rateLimited, .serviceBusy, .network:
             return serviceCopy(error)
         case .tooLarge:
-            return copy("Too many changes for a suggestion", "Select fewer files to get a suggestion.")
+            return copy(String(localized: "Too many changes for a suggestion"), String(localized: "Select fewer files to get a suggestion."))
         case .nothingToSend:
             return copy(
-                "Nothing was sent",
-                "Every selected file looks like a secret, so there’s nothing to suggest a message from."
+                String(localized: "Nothing was sent"),
+                String(localized: "Every selected file looks like a secret, so there’s nothing to suggest a message from.")
             )
         case .refused:
-            return copy("No suggestion for these changes", "The model declined to write one. Write the message yourself.")
+            return copy(String(localized: "No suggestion for these changes"), String(localized: "The model declined to write one. Write the message yourself."))
         case let .unexpected(details):
-            return copy("Couldn’t get a suggestion", "The reply couldn’t be used. Try again.", details: details)
+            return copy(String(localized: "Couldn’t get a suggestion"), String(localized: "The reply couldn’t be used. Try again."), details: details)
         }
     }
 
@@ -178,20 +178,20 @@ public extension PopoverModel {
         switch error {
         case .rateLimited:
             SuggestionFailureCopy(
-                title: "Claude’s rate limit was reached",
-                message: "The account sent too many requests or reached its spend limit. Try again later.",
+                title: String(localized: "Claude’s rate limit was reached"),
+                message: String(localized: "The account sent too many requests or reached its spend limit. Try again later."),
                 opensSettings: false
             )
         case .serviceBusy:
             SuggestionFailureCopy(
-                title: "The model is busy",
-                message: "It couldn’t take the request right now. Try again in a moment.",
+                title: String(localized: "The model is busy"),
+                message: String(localized: "It couldn’t take the request right now. Try again in a moment."),
                 opensSettings: false
             )
         case let .network(details):
             SuggestionFailureCopy(
-                title: "Couldn’t reach Claude",
-                message: "Check the internet connection, then try again.",
+                title: String(localized: "Couldn’t reach Claude"),
+                message: String(localized: "Check the internet connection, then try again."),
                 details: details,
                 opensSettings: false
             )
@@ -205,21 +205,21 @@ public extension PopoverModel {
         switch reason {
         case .notSupported:
             SuggestionFailureCopy(
-                title: "Suggestions on this Mac need Apple Intelligence",
-                message: "Apple’s on-device model needs macOS 26 on a Mac with Apple Intelligence. "
-                    + "Choose Claude in Settings to use your own API key instead.",
+                title: String(localized: "Suggestions on this Mac need Apple Intelligence"),
+                message: String(localized: "Apple’s on-device model needs macOS 26 on a Mac with Apple Intelligence. ")
+                    + String(localized: "Choose Claude in Settings to use your own API key instead."),
                 opensSettings: true
             )
         case .appleIntelligenceOff:
             SuggestionFailureCopy(
-                title: "Apple Intelligence is off",
-                message: "Turn it on in System Settings → Apple Intelligence & Siri, then try again.",
+                title: String(localized: "Apple Intelligence is off"),
+                message: String(localized: "Turn it on in System Settings → Apple Intelligence & Siri, then try again."),
                 opensSettings: false
             )
         case .modelNotReady:
             SuggestionFailureCopy(
-                title: "The on-device model isn’t ready",
-                message: "macOS may still be downloading it. Try again in a few minutes.",
+                title: String(localized: "The on-device model isn’t ready"),
+                message: String(localized: "macOS may still be downloading it. Try again in a few minutes."),
                 opensSettings: false
             )
         }

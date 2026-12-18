@@ -149,12 +149,12 @@ public enum FileStatus: String, Sendable, CaseIterable {
 
     public var name: String {
         switch self {
-        case .modified: "Modified"
-        case .added: "Added"
-        case .deleted: "Deleted"
-        case .untracked: "Untracked"
-        case .renamed: "Renamed"
-        case .conflicted: "Conflicted"
+        case .modified: String(localized: "Modified")
+        case .added: String(localized: "Added")
+        case .deleted: String(localized: "Deleted")
+        case .untracked: String(localized: "Untracked")
+        case .renamed: String(localized: "Renamed")
+        case .conflicted: String(localized: "Conflicted")
         }
     }
 

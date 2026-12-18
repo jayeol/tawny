@@ -23,35 +23,35 @@ struct CommitActions: View {
             RepoActionsMenu(model: model, item: item)
             Spacer(minLength: 0)
             if Self.canPush(item) {
-                TawnyButton("Commit", loadingTitle: pending == .action(.commit) ? "Committing…" : nil, loadingActivity: .commit) {
+                TawnyButton(String(localized: "Commit"), loadingTitle: pending == .action(.commit) ? String(localized: "Committing…") : nil, loadingActivity: .commit) {
                     model.commit(id, andPush: false)
                 }
                 .disabled(blocker != nil && pending != .action(.commit))
-                .help(blocker?.hint ?? "Commit the selected files (⌘↩)")
+                .help(blocker?.hint ?? String(localized: "Commit the selected files (⌘↩)"))
                 .accessibilityIdentifier("commit-button")
                 TawnyButton(
-                    "Commit & Push",
+                    String(localized: "Commit & Push"),
                     kind: .primary,
-                    loadingTitle: pending == .commitAndPush ? busy ?? "Committing…" : nil,
+                    loadingTitle: pending == .commitAndPush ? busy ?? String(localized: "Committing…") : nil,
                     // Commits, then the push shows as the busy action.
                     loadingActivity: item.snapshot.busyAction == .push ? .push : .commit
                 ) {
                     model.commit(id, andPush: true)
                 }
                 .disabled(blocker != nil && pending != .commitAndPush)
-                .help(blocker?.hint ?? "Commit the selected files, then push (⇧⌘↩)")
+                .help(blocker?.hint ?? String(localized: "Commit the selected files, then push (⇧⌘↩)"))
                 .accessibilityIdentifier("commit-push-button")
             } else {
                 TawnyButton(
-                    "Commit",
+                    String(localized: "Commit"),
                     kind: .primary,
-                    loadingTitle: pending == .action(.commit) ? "Committing…" : nil,
+                    loadingTitle: pending == .action(.commit) ? String(localized: "Committing…") : nil,
                     loadingActivity: .commit
                 ) {
                     model.commit(id, andPush: false)
                 }
                 .disabled(blocker != nil && pending != .action(.commit))
-                .help(blocker?.hint ?? "Commit the selected files (⌘↩)")
+                .help(blocker?.hint ?? String(localized: "Commit the selected files (⌘↩)"))
                 .accessibilityIdentifier("commit-button")
             }
         }
@@ -72,21 +72,21 @@ struct SyncButtons: View {
         let enabled = model.canStart(item)
         if snapshot.behind > 0 {
             TawnyButton(
-                "Pull \(snapshot.behind)",
+                String(localized: "Pull \(String(describing: snapshot.behind))"),
                 systemImage: "arrow.down",
-                loadingTitle: pending == .action(.pull) ? "Pulling…" : nil,
+                loadingTitle: pending == .action(.pull) ? String(localized: "Pulling…") : nil,
                 loadingActivity: .pull
             ) { model.pull(id) }
                 .disabled(!enabled && pending != .action(.pull))
-                .help("Pull \(OverviewPresentation.countLabel(snapshot.behind, "commit")) into your branch")
+                .help(String(localized: "Pull \(String(describing: OverviewPresentation.countLabel(snapshot.behind, "commit"))) into your branch"))
                 .accessibilityIdentifier("pull-button")
         }
         if !prominentOnly, snapshot.ahead > 0 {
             TawnyButton(
-                "Push \(snapshot.ahead)",
+                String(localized: "Push \(String(describing: snapshot.ahead))"),
                 systemImage: "arrow.up",
                 kind: .primary,
-                loadingTitle: pending == .action(.push) ? "Pushing…" : nil,
+                loadingTitle: pending == .action(.push) ? String(localized: "Pushing…") : nil,
                 loadingActivity: .push
             ) { model.push(id) }
                 .disabled(!enabled && pending != .action(.push))
@@ -104,13 +104,13 @@ struct RepoActionsMenu: View {
         let id = item.id
         let enabled = model.canStart(item)
         Menu {
-            Button("Fetch", systemImage: "arrow.clockwise") { model.fetch(id) }
+            Button(String(localized: "Fetch"), systemImage: "arrow.clockwise") { model.fetch(id) }
                 .disabled(!enabled)
-            Button(item.snapshot.behind > 0 ? "Pull \(item.snapshot.behind)" : "Pull", systemImage: "arrow.down") {
+            Button(item.snapshot.behind > 0 ? String(localized: "Pull \(String(describing: item.snapshot.behind))") : String(localized: "Pull"), systemImage: "arrow.down") {
                 model.pull(id)
             }
             .disabled(!enabled || item.snapshot.behind == 0)
-            Button(item.snapshot.ahead > 0 ? "Push \(item.snapshot.ahead)" : "Push", systemImage: "arrow.up") {
+            Button(item.snapshot.ahead > 0 ? String(localized: "Push \(String(describing: item.snapshot.ahead))") : String(localized: "Push"), systemImage: "arrow.up") {
                 model.push(id)
             }
             .disabled(!enabled || (item.snapshot.ahead == 0 && item.snapshot.status?.branch.canPublish != true))
@@ -119,10 +119,10 @@ struct RepoActionsMenu: View {
                 Button(action.title, systemImage: action.systemImage) { model.performPullRequestAction(id) }
             }
             if model.canUseSSH(id) {
-                Button("Use SSH for Pushing and Pulling…", systemImage: "key") { model.openSSHSetup(id) }
+                Button(String(localized: "Use SSH for Pushing and Pulling…"), systemImage: "key") { model.openSSHSetup(id) }
             }
             Divider()
-            Button("Stash Changes…", systemImage: "archivebox") {
+            Button(String(localized: "Stash Changes…"), systemImage: "archivebox") {
                 model.stashChanges(id)
             }
             .disabled(
@@ -138,8 +138,8 @@ struct RepoActionsMenu: View {
         .menuIndicator(.hidden)
         .fixedSize()
         .frame(width: 24, height: TawnySize.controlHeight)
-        .help("More actions")
-        .accessibilityLabel("More actions")
+        .help(String(localized: "More actions"))
+        .accessibilityLabel(String(localized: "More actions"))
         .accessibilityIdentifier("repo-actions-menu")
     }
 }
@@ -154,10 +154,10 @@ struct NoChanges: View {
         let branch = item.snapshot.status?.branch
         VStack(alignment: .leading, spacing: TawnySpace.s8) {
             VStack(alignment: .leading, spacing: TawnySpace.s2) {
-                Text("No local changes")
+                Text(String(localized: "No local changes"))
                     .font(TawnyType.body.font.weight(.medium))
                     .foregroundStyle(TawnyColor.textPrimary)
-                Text(branch?.upstream.map { "Tracking \($0)" } ?? "This branch doesn’t track a remote branch.")
+                Text(branch?.upstream.map { String(localized: "Tracking \(String(describing: $0))") } ?? String(localized: "This branch doesn’t track a remote branch."))
                     .font(TawnyType.meta.font)
                     .foregroundStyle(TawnyColor.textSecondary)
             }
@@ -169,13 +169,13 @@ struct NoChanges: View {
                 SyncButtons(model: model, item: item, prominentOnly: false)
                 if let branch, branch.canPublish {
                     TawnyButton(
-                        "Publish Branch",
+                        String(localized: "Publish Branch"),
                         systemImage: "arrow.up",
-                        loadingTitle: model.pending[item.id] == .action(.push) ? "Pushing…" : nil,
+                        loadingTitle: model.pending[item.id] == .action(.push) ? String(localized: "Pushing…") : nil,
                         loadingActivity: .push
                     ) { model.push(item.id) }
                         .disabled(!model.canStart(item) && model.pending[item.id] != .action(.push))
-                        .help("Push \(branch.head ?? "this branch") and track it on the remote")
+                        .help(String(localized: "Push \(String(describing: branch.head ?? "this branch")) and track it on the remote"))
                         .accessibilityIdentifier("publish-button")
                 }
                 RepoActionsMenu(model: model, item: item)
@@ -236,7 +236,7 @@ struct IncomingChangesSection: View {
         case nil, .loading:
             HStack(spacing: TawnySpace.s6) {
                 ProgressView().controlSize(.small)
-                Text("Loading incoming commits…")
+                Text(String(localized: "Loading incoming commits…"))
                     .font(TawnyType.meta.font)
                     .foregroundStyle(TawnyColor.textSecondary)
             }
@@ -245,11 +245,11 @@ struct IncomingChangesSection: View {
         case let .failed(error):
             InlineFeedback(
                 .error,
-                title: "Couldn’t read incoming commits",
-                message: "Git couldn’t list commits from the upstream branch.",
+                title: String(localized: "Couldn’t read incoming commits"),
+                message: String(localized: "Git couldn’t list commits from the upstream branch."),
                 details: error.technicalDetails
             ) {
-                TawnyButton("Retry", size: .small) {
+                TawnyButton(String(localized: "Retry"), size: .small) {
                     Task { await model.loadIncoming(id) }
                 }
             }
@@ -275,7 +275,7 @@ struct IncomingChangesSection: View {
                     .accessibilityIdentifier("incoming-commit-row-\(commit.shortHash)")
                 }
                 if incoming.totalCount > incoming.commits.count {
-                    Text("and \(incoming.totalCount - incoming.commits.count) more")
+                    Text(String(localized: "and \(String(describing: incoming.totalCount - incoming.commits.count)) more"))
                         .font(TawnyType.meta.font)
                         .foregroundStyle(TawnyColor.textSecondary)
                         .padding(.horizontal, TawnySpace.s6)
@@ -313,16 +313,16 @@ struct FailureFeedback: View {
         InlineFeedback(.error, title: copy?.title, message: copy?.message, details: details) {
             if Self.needsSSHSetup(problem), model.pullRequests != nil {
                 // The recovery first: the host's account in Settings, where the key and host key are.
-                TawnyButton("Set Up SSH…", size: .small) { model.openSSHSetup(item.id) }
+                TawnyButton(String(localized: "Set Up SSH…"), size: .small) { model.openSSHSetup(item.id) }
                     .accessibilityIdentifier("set-up-ssh")
-                TawnyButton("Retry", kind: .plain, size: .small) { model.retry(item.id) }
+                TawnyButton(String(localized: "Retry"), kind: .plain, size: .small) { model.retry(item.id) }
                     .disabled(!model.canStart(item))
             } else {
-                TawnyButton("Retry", size: .small) { model.retry(item.id) }
+                TawnyButton(String(localized: "Retry"), size: .small) { model.retry(item.id) }
                     .disabled(!model.canStart(item))
                 // Tawny doesn't resolve conflicts (spec 6.5): it hands them to the editor.
                 let app = Self.recoveryApp(problem, editor: model.editor(for: item.id))
-                TawnyButton("Open in \(app.name)", systemImage: app.systemImage, kind: .plain, size: .small) {
+                TawnyButton(String(localized: "Open in \(String(describing: app.name))"), systemImage: app.systemImage, kind: .plain, size: .small) {
                     model.open(item.id, in: app)
                 }
             }
@@ -355,15 +355,15 @@ struct OpenInBar: View {
     var body: some View {
         let id = item.id
         HStack(spacing: TawnySpace.s2) {
-            Text("Open in")
+            Text(String(localized: "Open in"))
                 .font(TawnyType.meta.font)
                 .foregroundStyle(TawnyColor.textSecondary)
             if let editor = model.editor(for: id) {
                 TawnyButton(editor.name, kind: .plain, size: .small) { model.open(id, in: editor) }
             } else {
-                TawnyButton("Editor", kind: .plain, size: .small) {}
+                TawnyButton(String(localized: "Editor"), kind: .plain, size: .small) {}
                     .disabled(true)
-                    .help("Install VS Code, Cursor, Zed, Sublime Text or Xcode to open repositories from Tawny.")
+                    .help(String(localized: "Install VS Code, Cursor, Zed, Sublime Text or Xcode to open repositories from Tawny."))
             }
             dot
             TawnyButton(ExternalApp.terminal.name, kind: .plain, size: .small) { model.open(id, in: .terminal) }
@@ -371,7 +371,7 @@ struct OpenInBar: View {
             TawnyButton("Finder", kind: .plain, size: .small) { model.reveal(id) }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Open in")
+        .accessibilityLabel(String(localized: "Open in"))
     }
 
     private var dot: some View {

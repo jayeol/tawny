@@ -50,7 +50,7 @@ struct ExpandableRow<Header: View, Accessory: View, Detail: View>: View {
                 .onTapGesture { isExpanded.toggle() }
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isButton)
-                .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
+                .accessibilityValue(isExpanded ? String(localized: "Expanded") : String(localized: "Collapsed"))
                 .accessibilityAction { isExpanded.toggle() }
                 .accessibilityIdentifier(identifier)
                 accessory

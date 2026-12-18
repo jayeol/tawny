@@ -18,22 +18,22 @@ struct GroupEditor: View {
         VStack(alignment: .leading, spacing: TawnySpace.s8) {
             Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: TawnySpace.s8, verticalSpacing: TawnySpace.s8) {
                 GridRow {
-                    Text("Name").gridColumnAlignment(.trailing)
+                    Text(String(localized: "Name")).gridColumnAlignment(.trailing)
                     HStack {
-                        TextField("Name", text: $name)
+                        TextField(String(localized: "Name"), text: $name)
                             .labelsHidden()
                             .textFieldStyle(.roundedBorder)
                             .focused($nameFocused)
                             .onSubmit(commitName)
                             .accessibilityIdentifier("group-name")
-                        Button("Move Up") { move(by: -1) }
+                        Button(String(localized: "Move Up")) { move(by: -1) }
                             .disabled(index == 0)
-                        Button("Move Down") { move(by: 1) }
+                        Button(String(localized: "Move Down")) { move(by: 1) }
                             .disabled(index == model.groups.count - 1)
                     }
                 }
                 GridRow {
-                    Text("Fetch automatically")
+                    Text(String(localized: "Fetch automatically"))
                     picker(
                         \.autoFetchInterval,
                         default: GitRefreshPane.title(settings.autoFetchInterval),
@@ -45,30 +45,30 @@ struct GroupEditor: View {
                     }
                 }
                 GridRow {
-                    Text("Refresh when files change")
+                    Text(String(localized: "Refresh when files change"))
                     picker(
                         \.refreshesOnFileChange,
-                        default: settings.refreshesOnFileChange ? "On" : "Off",
+                        default: settings.refreshesOnFileChange ? String(localized: "On") : String(localized: "Off"),
                         id: "group-watching"
                     ) {
-                        Text("On").tag(Bool?.some(true))
-                        Text("Off").tag(Bool?.some(false))
+                        Text(String(localized: "On")).tag(Bool?.some(true))
+                        Text(String(localized: "Off")).tag(Bool?.some(false))
                     }
                 }
                 GridRow {
-                    Text("Notify about new commits")
+                    Text(String(localized: "Notify about new commits"))
                     picker(
                         \.notifiesAboutNewCommits,
-                        default: settings.notifiesAboutNewCommits ? "On" : "Off",
+                        default: settings.notifiesAboutNewCommits ? String(localized: "On") : String(localized: "Off"),
                         id: "group-notifications"
                     ) {
-                        Text("On").tag(Bool?.some(true))
-                        Text("Off").tag(Bool?.some(false))
+                        Text(String(localized: "On")).tag(Bool?.some(true))
+                        Text(String(localized: "Off")).tag(Bool?.some(false))
                     }
                 }
                 GridRow {
-                    Text("Open in")
-                    picker(\.editorID, default: model.launcher.editor?.name ?? "None found", id: "group-editor") {
+                    Text(String(localized: "Open in"))
+                    picker(\.editorID, default: model.launcher.editor?.name ?? String(localized: "None found"), id: "group-editor") {
                         ForEach(model.launcher.installedEditors) { editor in
                             Text(editor.name).tag(String?.some(editor.bundleIdentifier))
                         }
@@ -76,15 +76,15 @@ struct GroupEditor: View {
                 }
             }
             HStack(alignment: .firstTextBaseline) {
-                Text("""
+                Text(String(localized: "settings.GroupEditor.help", defaultValue: """
                 For a different commit name or email in these repositories, use Git’s `includeIf` in \
                 ~/.gitconfig.
-                """)
+                """))
                 .font(.callout)
                 .foregroundStyle(TawnyColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 Spacer()
-                Button("Delete Group…") { confirmsDelete = true }
+                Button(String(localized: "Delete Group…")) { confirmsDelete = true }
                     .accessibilityIdentifier("group-delete")
             }
         }
@@ -95,13 +95,13 @@ struct GroupEditor: View {
             }
         }
         .onDisappear(perform: commitName)
-        .confirmationDialog("Delete the group “\(group.name)”?", isPresented: $confirmsDelete) {
-            Button("Delete Group", role: .destructive) {
+        .confirmationDialog(String(localized: "Delete the group “\(String(describing: group.name))”?"), isPresented: $confirmsDelete) {
+            Button(String(localized: "Delete Group"), role: .destructive) {
                 model.store?.deleteGroup(group.id)
                 onDelete()
             }
         } message: {
-            Text("Its repositories stay in Tawny, outside any group.")
+            Text(String(localized: "Its repositories stay in Tawny, outside any group."))
         }
     }
 
@@ -112,7 +112,7 @@ struct GroupEditor: View {
     private func commitName() {
         model.store?.renameGroup(group.id, to: name)
         if let saved = model.groups.first(where: { $0.id == group.id })?.name, saved != name {
-            name = saved // a blank name became "New Group"
+            name = saved // a blank name became String(localized: "New Group")
         }
     }
 
@@ -137,7 +137,7 @@ struct GroupEditor: View {
                 model.store?.setSettings(changed, forGroup: group.id)
             }
         )) {
-            Text("Use default (\(defaultText))").tag(Value?.none)
+            Text(String(localized: "Use default (\(String(describing: defaultText)))")).tag(Value?.none)
             Divider()
             choices()
         }
@@ -159,14 +159,14 @@ struct FolderSuggestionsSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: TawnySpace.s10) {
-            Text("Group by Folder")
+            Text(String(localized: "Group by Folder"))
                 .font(.headline)
             if suggestions.isEmpty {
-                Text("No folder holds two or more repositories that aren’t in a group yet.")
+                Text(String(localized: "No folder holds two or more repositories that aren’t in a group yet."))
                     .foregroundStyle(TawnyColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                Text("Make a group for each folder that holds several repositories. Repositories added later stay ungrouped.")
+                Text(String(localized: "Make a group for each folder that holds several repositories. Repositories added later stay ungrouped."))
                     .foregroundStyle(TawnyColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 ForEach(suggestions) { suggestion in
@@ -183,7 +183,7 @@ struct FolderSuggestionsSheet: View {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(suggestion.name).fontWeight(.medium)
                             let path = OverviewPresentation.abbreviatedPath(suggestion.folder)
-                            Text("\(path) · \(suggestion.repositoryIDs.count) repositories")
+                            Text(String(localized: "\(String(describing: path)) · \(String(describing: suggestion.repositoryIDs.count)) repositories"))
                                 .font(.caption)
                                 .foregroundStyle(TawnyColor.textSecondary)
                         }
@@ -193,10 +193,10 @@ struct FolderSuggestionsSheet: View {
             }
             HStack {
                 Spacer()
-                Button("Cancel", role: .cancel) { dismiss() }
+                Button(String(localized: "Cancel"), role: .cancel) { dismiss() }
                     .keyboardShortcut(.cancelAction)
                 if !suggestions.isEmpty {
-                    Button(chosen.count == 1 ? "Make 1 Group" : "Make \(chosen.count) Groups", action: apply)
+                    Button(chosen.count == 1 ? String(localized: "Make 1 Group") : String(localized: "Make \(String(describing: chosen.count)) Groups"), action: apply)
                         .keyboardShortcut(.defaultAction)
                         .disabled(chosen.isEmpty)
                         .accessibilityIdentifier("suggestions-apply")
@@ -213,7 +213,7 @@ struct FolderSuggestionsSheet: View {
         model.store?.applyFolderSuggestions(picked)
         let names = picked.map(\.name).joined(separator: ", ")
         onDone(FooterMessage(
-            text: picked.count == 1 ? "Made the group \(names)." : "Made \(picked.count) groups: \(names).",
+            text: picked.count == 1 ? String(localized: "Made the group \(String(describing: names)).") : String(localized: "Made \(String(describing: picked.count)) groups: \(String(describing: names))."),
             isSuccess: true
         ))
         dismiss()

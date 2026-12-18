@@ -16,18 +16,18 @@ struct OperationNotice: View {
             if operation == .merge {
                 // Phase 22: Tawny aborts merges itself.
                 TawnyButton(
-                    "Abort Merge…",
+                    String(localized: "Abort Merge…"),
                     kind: .plain,
                     size: .small,
-                    loadingTitle: model.pending[item.id] == .action(.abortMerge) ? "Aborting merge…" : nil
+                    loadingTitle: model.pending[item.id] == .action(.abortMerge) ? String(localized: "Aborting merge…") : nil
                 ) {
                     model.abortMerge(item.id)
                 }
                 .disabled(!model.canStart(item))
-                .help("Cancel the merge and go back to how the branch was before it")
+                .help(String(localized: "Cancel the merge and go back to how the branch was before it"))
                 .accessibilityIdentifier("abort-merge-button")
             } else {
-                TawnyButton("Open in Terminal", systemImage: "terminal", kind: .plain, size: .small) {
+                TawnyButton(String(localized: "Open in Terminal"), systemImage: "terminal", kind: .plain, size: .small) {
                     model.open(item.id, in: .terminal)
                 }
             }
@@ -39,32 +39,32 @@ struct OperationNotice: View {
         switch operation {
         case .merge:
             (
-                "Merge in progress",
+                String(localized: "Merge in progress"),
                 conflicts > 0
-                    ? "Resolve the \(conflicts == 1 ? "conflicted file" : "\(conflicts) conflicted files") below: keep a side, "
-                    + "or edit in your editor and mark it resolved. Then commit every file to finish the merge."
-                    : "Commit every file to finish the merge, or abort it to go back."
+                    ? String(localized: "Resolve the \(String(describing: conflicts == 1 ? "conflicted file" : "\(conflicts) conflicted files")) below: keep a side, ")
+                    + String(localized: "or edit in your editor and mark it resolved. Then commit every file to finish the merge.")
+                    : String(localized: "Commit every file to finish the merge, or abort it to go back.")
             )
         case .cherryPick:
             (
-                "Cherry-pick in progress",
-                "Resolve any conflicts, then commit every file to finish it. "
-                    + "To cancel it, run `git cherry-pick --abort` in Terminal."
+                String(localized: "Cherry-pick in progress"),
+                String(localized: "Resolve any conflicts, then commit every file to finish it. ")
+                    + String(localized: "To cancel it, run `git cherry-pick --abort` in Terminal.")
             )
         case .revert:
             (
-                "Revert in progress",
-                "Resolve any conflicts, then commit every file to finish it. "
-                    + "To cancel it, run `git revert --abort` in Terminal."
+                String(localized: "Revert in progress"),
+                String(localized: "Resolve any conflicts, then commit every file to finish it. ")
+                    + String(localized: "To cancel it, run `git revert --abort` in Terminal.")
             )
         case .rebase:
             (
-                "Rebase in progress",
-                "Tawny doesn’t commit during a rebase. Continue it with `git rebase --continue` "
-                    + "or cancel it with `git rebase --abort`, in Terminal or your editor."
+                String(localized: "Rebase in progress"),
+                String(localized: "Tawny doesn’t commit during a rebase. Continue it with `git rebase --continue` ")
+                    + String(localized: "or cancel it with `git rebase --abort`, in Terminal or your editor.")
             )
         case .bisect:
-            ("Bisect in progress", "When you’re done, run `git bisect reset` in Terminal to go back to your branch.")
+            (String(localized: "Bisect in progress"), String(localized: "When you’re done, run `git bisect reset` in Terminal to go back to your branch."))
         }
     }
 }

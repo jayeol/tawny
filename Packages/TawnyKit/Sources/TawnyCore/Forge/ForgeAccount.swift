@@ -71,8 +71,8 @@ public struct ForgeAccount: Sendable, Codable, Equatable, Hashable, Identifiable
         /// What's wrong and what to do (copy rules: what, why, what next).
         public var message: String {
             switch self {
-            case .invalid: "Enter a host name, like gitlab.example.com."
-            case let .duplicate(host): "\(host) is already in the list. Each host has one account for now."
+            case .invalid: String(localized: "Enter a host name, like gitlab.example.com.")
+            case let .duplicate(host): String(localized: "\(String(describing: host)) is already in the list. Each host has one account for now.")
             }
         }
     }

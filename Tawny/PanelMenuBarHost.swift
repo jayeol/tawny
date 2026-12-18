@@ -264,10 +264,10 @@ extension PanelMenuBarHost: PopoverHost {
     func confirmRemove(name: String) async -> Bool {
         presentModal {
             let alert = NSAlert.tawny()
-            alert.messageText = "Remove “\(name)” from Tawny?"
-            alert.informativeText = "Tawny stops watching it. The folder and its Git data stay on your Mac, untouched."
-            alert.addButton(withTitle: "Remove")
-            alert.addButton(withTitle: "Cancel")
+            alert.messageText = String(localized: "Remove “\(String(describing: name))” from Tawny?")
+            alert.informativeText = String(localized: "Tawny stops watching it. The folder and its Git data stay on your Mac, untouched.")
+            alert.addButton(withTitle: String(localized: "Remove"))
+            alert.addButton(withTitle: String(localized: "Cancel"))
             alert.buttons.first?.hasDestructiveAction = true
             return alert.runModal() == .alertFirstButtonReturn
         }
@@ -278,12 +278,12 @@ extension PanelMenuBarHost: PopoverHost {
             let name = (path as NSString).lastPathComponent
             let alert = NSAlert.tawny()
             alert.alertStyle = .warning
-            alert.messageText = "Discard changes to “\(name)”?"
+            alert.messageText = String(localized: "Discard changes to “\(String(describing: name))”?")
             alert.informativeText = movesToTrash
-                ? "\(path) isn’t committed yet, so it moves to the Trash. You can put it back from there."
-                : "\(path) goes back to its last committed version. Your changes to it can’t be recovered."
-            alert.addButton(withTitle: movesToTrash ? "Move to Trash" : "Discard Changes")
-            alert.addButton(withTitle: "Cancel")
+                ? String(localized: "\(String(describing: path)) isn’t committed yet, so it moves to the Trash. You can put it back from there.")
+                : String(localized: "\(String(describing: path)) goes back to its last committed version. Your changes to it can’t be recovered.")
+            alert.addButton(withTitle: movesToTrash ? String(localized: "Move to Trash") : String(localized: "Discard Changes"))
+            alert.addButton(withTitle: String(localized: "Cancel"))
             alert.buttons.first?.hasDestructiveAction = true
             return alert.runModal() == .alertFirstButtonReturn
         }
@@ -291,9 +291,9 @@ extension PanelMenuBarHost: PopoverHost {
 
     func setSidePanel(_ content: SidePanelContent?) {
         switch content {
-        case .diff?: showSidePanel(SidePanelView(model: model, settings: settings), label: "Diff")
-        case .commit?: showSidePanel(SidePanelView(model: model, settings: settings), label: "Commit")
-        case .stash?: showSidePanel(SidePanelView(model: model, settings: settings), label: "Stash")
+        case .diff?: showSidePanel(SidePanelView(model: model, settings: settings), label: String(localized: "Diff"))
+        case .commit?: showSidePanel(SidePanelView(model: model, settings: settings), label: String(localized: "Commit"))
+        case .stash?: showSidePanel(SidePanelView(model: model, settings: settings), label: String(localized: "Stash"))
         case nil: closeSidePanel()
         }
     }
@@ -305,10 +305,10 @@ extension PanelMenuBarHost: PopoverHost {
     func confirmRevert(subject: String) async -> Bool {
         presentModal {
             let alert = NSAlert.tawny()
-            alert.messageText = "Revert this commit?"
-            alert.informativeText = "Revert creates a new commit that undoes “\(subject)”. Nothing is pushed."
-            alert.addButton(withTitle: "Revert")
-            alert.addButton(withTitle: "Cancel")
+            alert.messageText = String(localized: "Revert this commit?")
+            alert.informativeText = String(localized: "Revert creates a new commit that undoes “\(String(describing: subject))”. Nothing is pushed.")
+            alert.addButton(withTitle: String(localized: "Revert"))
+            alert.addButton(withTitle: String(localized: "Cancel"))
             return alert.runModal() == .alertFirstButtonReturn
         }
     }
@@ -316,14 +316,14 @@ extension PanelMenuBarHost: PopoverHost {
     func promptStashMessage() async -> String? {
         presentModal {
             let alert = NSAlert.tawny()
-            alert.messageText = "Stash changes?"
-            alert.informativeText = "Tracked and untracked changes are saved to the stash list and your working tree is cleaned."
+            alert.messageText = String(localized: "Stash changes?")
+            alert.informativeText = String(localized: "Tracked and untracked changes are saved to the stash list and your working tree is cleaned.")
             let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 280, height: 24))
-            field.placeholderString = "Optional message"
+            field.placeholderString = String(localized: "Optional message")
             field.setAccessibilityIdentifier("stash-message-field")
             alert.accessoryView = field
-            alert.addButton(withTitle: "Stash")
-            alert.addButton(withTitle: "Cancel")
+            alert.addButton(withTitle: String(localized: "Stash"))
+            alert.addButton(withTitle: String(localized: "Cancel"))
             alert.window.initialFirstResponder = field
             return alert.runModal() == .alertFirstButtonReturn ? field.stringValue : nil
         }
@@ -333,11 +333,11 @@ extension PanelMenuBarHost: PopoverHost {
         presentModal {
             let alert = NSAlert.tawny()
             alert.alertStyle = .warning
-            alert.messageText = "Abort the merge?"
-            alert.informativeText = "\(branch) goes back to how it was before the merge. "
-                + "Conflicts you’ve resolved so far are lost; other uncommitted changes are kept."
-            alert.addButton(withTitle: "Abort Merge")
-            alert.addButton(withTitle: "Cancel")
+            alert.messageText = String(localized: "Abort the merge?")
+            alert.informativeText = String(localized: "\(String(describing: branch)) goes back to how it was before the merge. ")
+                + String(localized: "Conflicts you’ve resolved so far are lost; other uncommitted changes are kept.")
+            alert.addButton(withTitle: String(localized: "Abort Merge"))
+            alert.addButton(withTitle: String(localized: "Cancel"))
             alert.buttons.first?.hasDestructiveAction = true
             return alert.runModal() == .alertFirstButtonReturn
         }
@@ -347,10 +347,10 @@ extension PanelMenuBarHost: PopoverHost {
         presentModal {
             let alert = NSAlert.tawny()
             alert.alertStyle = .warning
-            alert.messageText = "Drop this stash?"
-            alert.informativeText = "“\(message)” is permanently removed and can’t be recovered."
-            alert.addButton(withTitle: "Drop Stash")
-            alert.addButton(withTitle: "Cancel")
+            alert.messageText = String(localized: "Drop this stash?")
+            alert.informativeText = String(localized: "“\(String(describing: message))” is permanently removed and can’t be recovered.")
+            alert.addButton(withTitle: String(localized: "Drop Stash"))
+            alert.addButton(withTitle: String(localized: "Cancel"))
             alert.buttons.first?.hasDestructiveAction = true
             return alert.runModal() == .alertFirstButtonReturn
         }

@@ -98,7 +98,7 @@ public extension PopoverModel {
         store?.move(id, toGroup: groupID)
         if let groupID, groups.first(where: { $0.id == groupID })?.isCollapsed == true {
             let name = groups.first { $0.id == groupID }?.name ?? ""
-            showFooter("Moved \(item(id)?.repository.displayName ?? "") to \(name).", isSuccess: true)
+            showFooter(String(localized: "Moved \(String(describing: item(id)?.repository.displayName ?? "")) to \(String(describing: name))."), isSuccess: true)
         }
     }
 
@@ -122,19 +122,19 @@ public extension OverviewPresentation {
         let toPull = healthy.count { $0.snapshot.behind > 0 }
         var parts: [String] = []
         if errors > 0 {
-            parts.append(errors == 1 ? "1 error" : "\(errors) errors")
+            parts.append(errors == 1 ? String(localized: "1 error") : String(localized: "\(String(describing: errors)) errors"))
         }
         if changed > 0 {
-            parts.append("\(changed) with changes")
+            parts.append(String(localized: "\(String(describing: changed)) with changes"))
         }
         if toPush > 0 {
-            parts.append("\(toPush) to push")
+            parts.append(String(localized: "\(String(describing: toPush)) to push"))
         }
         if toPull > 0 {
-            parts.append("\(toPull) to pull")
+            parts.append(String(localized: "\(String(describing: toPull)) to pull"))
         }
         if parts.isEmpty {
-            return items.contains { $0.snapshot.isChecking } ? "Checking…" : "All up to date"
+            return items.contains { $0.snapshot.isChecking } ? String(localized: "Checking…") : String(localized: "All up to date")
         }
         return parts.joined(separator: ", ")
     }

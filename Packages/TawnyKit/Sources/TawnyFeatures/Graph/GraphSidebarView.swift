@@ -9,12 +9,12 @@ struct GraphSidebarView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text("Refs")
+                Text(String(localized: "Refs"))
                     .font(TawnyType.section.font)
                     .foregroundStyle(TawnyColor.textSecondary)
                 Spacer()
                 if !model.isShowingAllRefs {
-                    TawnyButton("Show All", kind: .plain, size: .small) {
+                    TawnyButton(String(localized: "Show All"), kind: .plain, size: .small) {
                         model.showAllRefs()
                     }
                     .accessibilityIdentifier("graph-show-all-refs")
@@ -30,16 +30,16 @@ struct GraphSidebarView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: TawnySpace.s12) {
                     if !model.localBranches.isEmpty {
-                        refSection(title: "Branches", refs: model.localBranches)
+                        refSection(title: String(localized: "Branches"), refs: model.localBranches)
                     }
                     ForEach(model.remoteGroups, id: \.remote) { group in
                         refSection(title: group.remote, refs: group.refs)
                     }
                     if !model.tags.isEmpty {
-                        refSection(title: "Tags", refs: model.tags)
+                        refSection(title: String(localized: "Tags"), refs: model.tags)
                     }
                     if model.graphRefs.refs.isEmpty, !model.isLoading {
-                        Text("No branches or tags yet.")
+                        Text(String(localized: "No branches or tags yet."))
                             .font(TawnyType.meta.font)
                             .foregroundStyle(TawnyColor.textSecondary)
                             .padding(.horizontal, TawnySpace.s12)
@@ -129,7 +129,7 @@ private struct GraphSidebarRefRow: View {
         .background(isHovered ? TawnyColor.fillHover : Color.clear)
         .onHover { isHovered = $0 }
         .contextMenu {
-            Button("Show Only \(displayName)") { onShowOnly() }
+            Button(String(localized: "Show Only \(String(describing: displayName))")) { onShowOnly() }
             if let mergeTitle {
                 Divider()
                 Button(mergeTitle, systemImage: "arrow.triangle.merge") { onMerge() }

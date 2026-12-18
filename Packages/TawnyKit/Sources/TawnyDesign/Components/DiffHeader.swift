@@ -68,7 +68,7 @@ public struct DiffHeader: View {
                     .strikethrough(status == .deleted, color: TawnyColor.danger.opacity(0.6))
                     .lineLimit(1)
                     .truncationMode(.middle)
-                Text(oldPath.map { "Renamed from \($0)" } ?? (directory.isEmpty ? "Repository root" : directory))
+                Text(oldPath.map { String(localized: "Renamed from \(String(describing: $0))") } ?? (directory.isEmpty ? String(localized: "Repository root") : directory))
                     .font(TawnyType.meta.font)
                     .foregroundStyle(TawnyColor.textSecondary)
                     .lineLimit(1)
@@ -94,7 +94,7 @@ public struct DiffHeader: View {
                 DiffLayoutButton(layout, action: onToggleLayout)
             }
             OpenMenuButton(openTargets, onOpen: onOpen)
-            TawnyButton(systemImage: "xmark", label: back == nil ? "Close Diff" : "Close Commit", action: onClose)
+            TawnyButton(systemImage: "xmark", label: back == nil ? String(localized: "Close Diff") : String(localized: "Close Commit"), action: onClose)
         }
         .padding(.leading, TawnySpace.s14)
         .padding(.trailing, TawnySpace.s8)
@@ -104,8 +104,8 @@ public struct DiffHeader: View {
 
     private var countsDescription: String {
         [
-            additions.flatMap { $0 > 0 ? "\($0) added" : nil },
-            deletions.flatMap { $0 > 0 ? "\($0) removed" : nil },
+            additions.flatMap { $0 > 0 ? String(localized: "\(String(describing: $0)) added") : nil },
+            deletions.flatMap { $0 > 0 ? String(localized: "\(String(describing: $0)) removed") : nil },
         ].compactMap(\.self).joined(separator: ", ")
     }
 }
@@ -173,7 +173,7 @@ public struct DiffLayoutButton: View {
     }
 
     public var body: some View {
-        let label = layout == .inline ? "Show Side by Side" : "Show Inline"
+        let label = layout == .inline ? String(localized: "Show Side by Side") : String(localized: "Show Inline")
         TawnyButton(systemImage: layout == .inline ? "rectangle.split.2x1" : "rectangle", label: label, action: action)
             .keyboardShortcut("d", modifiers: [.command, .shift])
             .help("\(label) (⇧⌘D)")
